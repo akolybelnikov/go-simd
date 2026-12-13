@@ -129,8 +129,14 @@ func ReadLegacy(reader io.Reader, options LegacyOptions) (Run, error) {
 				metrics[unit] = Metric{value, true}
 			}
 		}
+		op, knownOp := catalog.ByBenchmark(parts[0])
 		if !metrics["ns/op"].Available {
-			continue
+			// Go's BenchmarkResult.String omits ns/op for zero elapsed time.
+			// Our benchmarks retain the allocation counters from -benchmem.
+			if !knownOp || !metrics["B/op"].Available || !metrics["allocs/op"].Available {
+				continue
+			}
+			metrics["ns/op"] = Metric{0, true}
 		}
 		iterations, err := strconv.ParseUint(fields[1], 10, 64)
 		if err != nil || iterations == 0 {
@@ -138,7 +144,6 @@ func ReadLegacy(reader io.Reader, options LegacyOptions) (Run, error) {
 		}
 		c := legacyCase(parts[0], label, size, procs)
 		harness := LegacyHarnessID
-		op, knownOp := catalog.ByBenchmark(parts[0])
 		var scalarBits *uint32
 		if knownOp && op.ScalarResult() {
 			harness = LegacyReductionHarnessID

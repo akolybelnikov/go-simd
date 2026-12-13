@@ -5,6 +5,23 @@ product roadmap phases; M0 is the architecture behavior-freeze milestone.
 
 ## Unreleased
 
+### Legacy zero-duration measurements — 2026-12-13
+
+- Preserve known benchmark observations when Go omits `ns/op` for zero elapsed
+  time and both allocation counters are present. Retain the iteration count,
+  zero per-operation timing and counters without inventing an exact duration.
+- Add addition/predicate regression coverage and include fixture/backend context
+  in predicate observation-count failures.
+
+### Public browser UI — 2026-12-13
+
+- Deploy the shared UI to [GitHub Pages](https://akolybelnikov.github.io/go-simd/)
+  with all 23 operations and 58 methods, saved sample results, repeat charts and
+  tables, and Markdown downloads. Relevant pushes to `main` redeploy the site.
+- Keep benchmark execution, other capture imports and agent chat in the local
+  app. Link source setup until the first verified binary release is published.
+- Add a [tracked implementation summary and roadmap](docs/project-status.md).
+
 ### F004 extension — Exact Float64 copy and continuation closure — 2026-11-04
 
 - Add copy64 Scalar/GoCopy/SIMDPartial: true unary binary64 movement preserving

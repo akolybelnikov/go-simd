@@ -339,6 +339,9 @@ Abrupt termination recovery and worker manifests remain later work.
 
 ## Develop and learn
 
+See [project status and roadmap](docs/project-status.md) for implemented scope,
+remaining release gates, and current delivery priorities.
+
 ```text
 go test ./... -count=1
 go vet ./...

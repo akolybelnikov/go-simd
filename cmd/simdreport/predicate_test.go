@@ -64,7 +64,7 @@ func TestPredicateResultsAndBackendIdentity(t *testing.T) {
 				}
 			}
 			if len(run.Observations) != len(sizes)*4 {
-				t.Fatal("wrong observation count", len(run.Observations))
+				t.Fatalf("%s/%s: got %d observations, want %d", pattern, backend, len(run.Observations), len(sizes)*4)
 			}
 			for _, obs := range run.Observations {
 				c := obs.Key.Case

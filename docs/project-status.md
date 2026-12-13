@@ -1,0 +1,62 @@
+# Project status and roadmap
+
+Reviewed 13 December 2026. This is the repository's public implementation
+summary. Detailed local planning remains in the Git-ignored `.ai` directory.
+Update this page when shipped scope or delivery priorities change.
+
+## Implemented
+
+| Area | Current scope | Evidence |
+| --- | --- | --- |
+| Laboratory | 23 operations and 58 implementations; typed evidence and TXT/Markdown/CSV reports | [Catalog and commands](../README.md#operation-catalogue), `internal/catalog`, `internal/result` |
+| Deterministic execution | Validated plans, isolated workers, cancellation, bounded capture reading and interpretation | `internal/labapi`, `internal/labworker`, `internal/labtools`, `internal/labservice` |
+| Descriptive analysis | Single-capture medians, means, observed ranges, sample standard deviation/IQR when available, comparison facts and caveats | `internal/analysis/interpret.go`, `internal/analysis/interpret_test.go` |
+| Local browser UI | Explore/Compare/Results, saved captures, repeat plots/tables, Markdown downloads and bundled wiki | [Local UI guide](local-ui.md), `cmd/simdlab/ui*` |
+| Optional AI assistance | Clipboard handoff, OpenAI/Ollama chat, explicit model configuration and installed Ollama model selection | [Chat implementation and remaining evaluation](ai-chat-improvement-plan.md) |
+| Public UI | Shared interface, full catalog, bundled sample, report downloads and automatic GitHub Pages deployment from `main` | [Live UI](https://akolybelnikov.github.io/go-simd/), [deployment guide](github-pages.md), [first successful deployment](https://github.com/akolybelnikov/go-simd/actions/runs/49112501328) |
+| Release packaging | Windows amd64 and Linux amd64 archives, SHA-256 checksums, unpacked-binary smoke tests and draft-release workflow | [Release workflow](../.github/workflows/release.yml), `scripts/package-simdlab.py` |
+| Legacy capture fix | Retain known benchmark rows whose zero elapsed time omits `ns/op`, when both allocation counters are present; preserve iterations and leave exact duration unavailable | `internal/result/legacy.go`, `TestReadLegacyRetainsZeroDuration`; predicate failures include fixture/backend context |
+
+The public website is a static preview. Benchmarks, importing other captures,
+and agent chat run through the local app. The recorded sample describes its
+measuring host. The site does not benchmark the visitor's CPU.
+
+No prebuilt release has been published. Local browser chat remains experimental;
+no evaluated local model is currently recommended for it. Implemented provider
+integration does not close the model quality and latency gates.
+
+## Delivery priorities
+
+1. **Publish the first verified binary release.** Select a version, run the
+   native archive/checksum workflow, verify the downloaded archives outside the
+   checkout, then publish the release and update site download links. Packaging
+   is implemented; publication and downloaded-release verification remain open.
+2. **Qualify AI chat models.** Continue the existing
+   [evaluation plan](ai-chat-improvement-plan.md), including numerical honesty,
+   operation/type selection, result grounding, comparison drafts and latency.
+   Model recommendations require evidence from the intended configuration.
+3. **Complete separately selected analysis/reporting work.** Single-capture
+   descriptive facts are present. Cross-capture analysis and standalone offline
+   HTML remain separate work; the Pages sample does not complete those features.
+
+Public benchmark execution, browser-to-loopback connections, additional hosted
+providers, arbitrary workload import, cloud-cost advice and new operation
+families remain deferred or require separate selection.
+
+## Validation and tracking
+
+The [checks workflow](../.github/workflows/check.yml) covers Windows/Linux Go
+tests and vet, portable SIMD emulation and Linux race checks. The
+[Pages workflow](../.github/workflows/pages.yml) validates the generated catalog,
+sample evidence and project-subpath links before deploying. Pull requests build
+the public artifact without publishing it.
+
+The original Pages delivery was verified in a browser at desktop and mobile
+widths, including catalog search, sample charts/tables and Markdown downloads.
+Its implementation is commit `b05b67f`; the
+[associated full CI run](https://github.com/akolybelnikov/go-simd/actions/runs/49112501365)
+passed on Windows and Linux.
+
+The legacy fix has a regression test built from Go's `BenchmarkResult` formatting
+and a predicate capture, covering the omitted timing field without inventing
+an exact duration. See the [changelog](../CHANGELOG.md) for recent deliveries.

@@ -60,6 +60,27 @@ func TestReadLegacyFreshGeneratedInput(t *testing.T) {
 	}
 }
 
+func TestReadLegacyRetainsZeroDuration(t *testing.T) {
+	// Go omits ns/op when the benchmark timer records no elapsed time.
+	zero := testing.BenchmarkResult{N: 3}
+	for _, raw := range []string{
+		"BenchmarkAddition/n=1/Scalar-4 " + zero.String() + " " + zero.MemString() + "\n",
+		strings.TrimSpace(strings.Replace(predicateRaw(t), "12 ns/op ", "", 1)) + " " + zero.MemString() + "\n",
+	} {
+		run, err := ReadLegacy(strings.NewReader(raw), LegacyOptions{RunID: "zero"})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(run.Observations) != 1 {
+			t.Fatalf("zero-duration observation lost: %q", raw)
+		}
+		o := run.Observations[0]
+		if o.Iterations != 3 || o.NanosecondsPerOp != 0 || o.DurationNS != nil || o.BytesPerOp != (Metric{0, true}) || o.AllocsPerOp != (Metric{0, true}) {
+			t.Fatalf("zero-duration measurement changed: %+v", o)
+		}
+	}
+}
+
 func TestLegacySuffixAndUnknownNames(t *testing.T) {
 	raw := "BenchmarkOther/n=2/custom-hyphen-name-8 1 1 ns/op\nBenchmarkOther/n=2/another-name 1 2 ns/op\n"
 	run, err := ReadLegacy(strings.NewReader(raw), LegacyOptions{RunID: "unknown"})
