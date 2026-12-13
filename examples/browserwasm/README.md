@@ -3,6 +3,12 @@
 An experimental, addition-only runner, served on [GitHub Pages](https://akolybelnikov.github.io/go-simd/browser/).
 The full operation catalog remains available in the native app.
 
+**Visitors do not need to build or install anything:** open the hosted demo
+and choose Run. It measures the browser runtime on your current device.
+To measure native Go, install the native app on your own computer or target
+cloud VM. [Choose where to run: links and examples](../../docs/where-to-run.md).
+The build commands below are for contributors rebuilding the demo.
+
 Build with the repository's Go toolchain:
 
 ```text

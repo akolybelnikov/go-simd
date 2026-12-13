@@ -2,6 +2,10 @@
 
 Current release: **[v0.1.0](https://github.com/akolybelnikov/go-simd/releases/tag/v0.1.0)**.
 
+No installation is needed for the [browser WebAssembly demo](https://akolybelnikov.github.io/go-simd/browser/).
+Install the native app below on the machine whose native Go performance you
+want to measure: your computer or a cloud VM. [Local and cloud/SSH examples](where-to-run.md)
+
 | Platform | Download | Checksum |
 | --- | --- | --- |
 | Windows amd64 | [ZIP](https://github.com/akolybelnikov/go-simd/releases/download/v0.1.0/simdlab-windows-amd64.zip) | [SHA-256](https://github.com/akolybelnikov/go-simd/releases/download/v0.1.0/simdlab-windows-amd64.zip.sha256) |

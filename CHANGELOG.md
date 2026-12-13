@@ -5,6 +5,10 @@ product roadmap phases; M0 is the architecture behavior-freeze milestone.
 
 ## Unreleased
 
+- Clarify installation-free WebAssembly demos versus native measurements on an
+  installed local/cloud machine. Add prominent UI links, local/SSH examples,
+  cloud report retrieval and an optional SSH tunnel walkthrough.
+
 - Add an experimental browser-local addition runner to Pages: seven sizes up
   to 4,194,304 values, scalar and both SIMD strategies, calibrated five-repeat
   measurements, cancellation/restart, size plot and copy/AI/Markdown/JSON exports.

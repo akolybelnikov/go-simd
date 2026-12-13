@@ -14,6 +14,12 @@
     <h1>When does SIMD help?</h1>
     <p>Compare a few values with millions on your own machine. Every number below comes from a run you start in this browser.</p>
   </section>
+  <section class="card" aria-labelledby="execution-title">
+    <h2 id="execution-title">Browser demo · no installation</h2>
+    <p>This experimental addition demo downloads Go WebAssembly and runs on the device running your browser. Choose a size or sweep below. GitHub Pages serves the files; it does not run your benchmark.</p>
+    <p><strong>To measure native Go on a particular machine, install SIMD Lab on that machine.</strong> That can be your own computer or a cloud VM. The native app provides the full operation catalog; these browser timings describe the browser runtime.</p>
+    <p><a href="../download.html#local">Install locally: <code>simdlab ui</code> →</a> · <a href="../download.html#cloud">Install on a cloud VM: run over SSH →</a> · <a href="https://github.com/akolybelnikov/go-simd/blob/main/docs/where-to-run.md">Examples and setup guide →</a></p>
+  </section>
   <section class="card" aria-labelledby="setup-title">
     <h2 id="setup-title">Run small to large</h2>
     <p>The same <code>out[i] = a[i] + b[i]</code> operation, using an ordinary loop, partial vectors, and full vectors with a scalar tail.</p>

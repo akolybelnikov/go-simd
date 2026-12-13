@@ -35,6 +35,10 @@ h1 { font-size: clamp(2.6rem, 6vw, 5.1rem); line-height: .99; letter-spacing: -.
 .sample p { font-size: .83rem; color: #d1e4e9; }
 .sample a { color: #c1ecf1; font-size: .8rem; display: inline-block; margin-top: 10px; }
 .download-band { border-block: 1px solid var(--border); background: #fff; }
+.execution-note { padding-top: 25px; }
+.execution-note h2 { font-size: 1.15rem; }
+.execution-note p { color: var(--muted); margin-top: 8px; max-width: 85ch; }
+.command code { overflow-wrap: anywhere; max-width: 100%; }
 .download-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 29px; padding-block: 33px; }
 .download-grid h2, .download-grid h3 { font-size: 1.08rem; line-height: 1.23; letter-spacing: -.025em; }
 .download-grid p { margin: 8px 0; color: var(--muted); font-size: .87rem; }

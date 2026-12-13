@@ -32,6 +32,8 @@ body { margin: 0; min-width: 280px; }
 h1, h2, h3, h4, p { margin: 0; }
 h1 { font-size: clamp(1.85rem, 4.1vw, 3.15rem); line-height: 1.1; letter-spacing: -.052em; font-weight: 780; }
 .intro p { margin-top: 10px; color: var(--muted); max-width: 65ch; }
+.run-choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 20px; margin-block: 16px; }
+.run-choices h3 { font-size: 1rem; }
 h2 { font-size: 1.06rem; line-height: 1.3; font-weight: 730; letter-spacing: -.014em; }
 h3 { font-weight: 730; line-height: 1.28; letter-spacing: -.025em; }
 h4 { font-size: .95rem; line-height: 1.35; }
@@ -175,6 +177,8 @@ body[data-mode="public"] #catalog-size-explanation { display: none; }
 .public-intro { padding: 18px; margin-bottom: 20px; }
 .public-intro p { margin: 8px 0 14px; }
 .public-intro a { display: inline-block; margin: 8px 12px; }
+.public-intro > strong { display: block; margin-bottom: 6px; color: var(--muted); font-size: .83rem; }
+.public-intro .run-choices a { margin: 4px 0; }
 .public-only p { margin-block: 12px; }
 .public-only pre { margin-block: 14px; padding: 12px; background: var(--soft); overflow-x: auto; }
 

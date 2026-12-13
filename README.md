@@ -6,6 +6,12 @@ to get started.
 
 ## Open the local browser UI
 
+**Two ways to start:** [run the WebAssembly demo](https://akolybelnikov.github.io/go-simd/browser/)
+without installation, or [install SIMD Lab on the target machine](docs/where-to-run.md)
+for native Go measurements—locally or on a cloud VM.
+The demo measures your device's browser runtime; the native app measures the
+machine where its executable runs. [Browser, local and cloud examples](docs/where-to-run.md)
+
 [Open the public UI preview](https://akolybelnikov.github.io/go-simd/) to browse
 operations and inspect sample results. The [experimental browser runner](https://akolybelnikov.github.io/go-simd/browser/)
 measures addition locally in a WebAssembly worker, from tiny arrays to 4,194,304

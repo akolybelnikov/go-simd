@@ -16,6 +16,11 @@ See [execution, sizes and limits](../examples/browserwasm/README.md).
 The static website does not connect
 to a loopback companion or request provider credentials.
 
+The public interface links both execution paths prominently: an installation-free
+WebAssembly demo and native installation on a local computer or cloud VM.
+See [where to run](where-to-run.md) for executable examples, cloud report
+retrieval and an optional SSH tunnel for the VM's native browser panel.
+
 ## Deploy from the repository
 
 The [Pages workflow](../.github/workflows/pages.yml) builds and checks the public

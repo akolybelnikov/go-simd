@@ -20,11 +20,11 @@
   <main id="top">
     <div class="wrap hero">
       <div class="pitch">
-        <h1>Compare SIMD on your own machine.</h1>
-        <p>Measure ordinary and vectorized Go operations on generated arrays. Open a local browser panel to run a comparison, inspect the repeats, and keep the report.</p>
+        <h1>Browser demo. Native measurements.</h1>
+        <p>Open the WebAssembly addition demo without installing anything. For native Go measurements and the full catalog, install SIMD Lab on the target computer: locally or on a cloud VM.</p>
         <div class="links">
-          <a class="primary" href="#downloads">Get SIMD Lab <span aria-hidden="true">↓</span></a>
-          <a class="quiet" href="browser/">Try the browser size sweep →</a>
+          <a class="primary" href="browser/">Run the browser demo →</a>
+          <a class="quiet" href="#downloads">Install for native measurements ↓</a>
           <a class="quiet" href="https://github.com/akolybelnikov/go-simd/wiki/02-First-experiment">Read the quick start</a>
         </div>
       </div>
@@ -40,6 +40,7 @@
       </figure>
     </div>
     <section class="download-band" id="downloads" aria-labelledby="download-title">
+      <div class="wrap execution-note"><h2>Where does measurement happen?</h2><p>The demo measures WebAssembly inside your browser on your current device. Native measurements run wherever you install and launch SIMD Lab. Hosting this website on GitHub Pages does not measure a cloud server.</p></div>
       <div class="wrap download-grid">
         <div>
           <h2 id="download-title">Download SIMD Lab v0.1.0</h2>
@@ -48,16 +49,19 @@
           <p><a href="https://github.com/akolybelnikov/go-simd/releases/download/v0.1.0/simdlab-linux-amd64.tar.gz">Linux amd64 tar.gz</a> · <a href="https://github.com/akolybelnikov/go-simd/releases/download/v0.1.0/simdlab-linux-amd64.tar.gz.sha256">SHA-256</a></p>
           <a href="https://github.com/akolybelnikov/go-simd/blob/main/docs/releases.md">Verify and install →</a>
         </div>
-        <div>
+        <div id="local">
           <h3>Run the local app</h3>
           <p>Extract the archive, open a terminal in the extracted simdlab folder, and launch the executable.</p>
           <p class="command"><strong>Windows PowerShell</strong><code>.\simdlab.exe ui</code></p>
           <p class="command"><strong>Linux</strong><code>./simdlab ui</code></p>
         </div>
-        <div>
-          <h3>Use the CLI or build from source</h3>
-          <p>The CLI runs the same comparison over SSH or from a script. Both workflows save measurements on the measuring machine.</p>
-          <a href="https://github.com/akolybelnikov/go-simd/blob/main/docs/cli.md">CLI setup and reference →</a>
+        <div id="cloud">
+          <h3>Measure a cloud VM over SSH</h3>
+          <p>Install the Linux amd64 package on a compatible cloud VM, then run the native CLI there. The VM runs the benchmark and saves the results.</p>
+          <p class="command"><strong>From your computer, after installation on the VM</strong><code>ssh USER@HOST 'cd simdlab-linux-amd64 &amp;&amp; ./simdlab run addition'</code></p>
+          <p>Replace USER and HOST with your SSH account and VM address.</p>
+          <a href="https://github.com/akolybelnikov/go-simd/blob/main/docs/where-to-run.md#measure-a-cloud-vm-over-ssh">Cloud install, report download and optional UI tunnel →</a>
+          <p><a href="https://github.com/akolybelnikov/go-simd/blob/main/docs/cli.md#install-the-cli-from-source">Build from source →</a></p>
         </div>
       </div>
     </section>

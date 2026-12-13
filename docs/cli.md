@@ -1,5 +1,9 @@
 # CLI setup and reference
 
+For an installation-free start, [try the WebAssembly demo](https://akolybelnikov.github.io/go-simd/browser/).
+For native Go measurements, install on the target computer or cloud VM.
+See [where to run, with local/SSH examples](where-to-run.md).
+
 ## Download simdlab
 
 Get the native Windows amd64 or Linux amd64 archive and matching SHA-256 file

@@ -14,7 +14,7 @@
       <div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span> SIMD Lab</div>
       <div class="top-actions">
         <a href="/wiki/" target="_blank" rel="noopener">Wiki</a>
-        <a class="public-only" href="download.html">Get the local app</a>
+        <a class="public-only" href="download.html">Install the native app</a>
         <a class="public-only" href="https://github.com/akolybelnikov/go-simd">GitHub</a>
         <span class="local local-only"><span aria-hidden="true"></span> Local workspace</span>
       </div>
@@ -28,10 +28,22 @@
 
     <section class="card public-only public-intro" aria-label="Public preview">
       <strong>Public UI preview</strong>
-      <p>Browse operations, inspect the saved sample, and copy its evidence into your AI assistant. Try the experimental browser runner for addition, or launch <code>simdlab ui</code> locally for the full catalog and optional in-app chat.</p>
-      <a href="browser/">Measure small → large arrays in your browser →</a>
+      <h2>Choose where to run</h2>
+      <div class="run-choices">
+        <div>
+          <h3>Try the browser demo · no installation</h3>
+          <p>WebAssembly runs the addition demo on the device running your browser. Open it and choose <strong>Run small → large sweep</strong>. Results describe that browser's runtime; GitHub Pages only serves the files.</p>
+          <a href="browser/">Open the WebAssembly demo →</a>
+        </div>
+        <div>
+          <h3>Measure native Go · install on the target machine</h3>
+          <p>For native measurements and the full operation catalog, install SIMD Lab on the computer you want to measure: your own machine or a cloud VM.</p>
+          <p><a href="download.html#local">Local: download and run <code>simdlab ui</code></a><br><a href="download.html#cloud">Cloud: install on the VM and run <code>./simdlab run addition</code> over SSH</a></p>
+        </div>
+      </div>
+      <p class="meta">The browser demo produces real browser-local timings. Native measurements require the native app on the target machine; browser timings do not establish native Go performance.</p>
       <button class="secondary" type="button" data-public-tab="results">View sample results</button>
-      <a href="download.html">Set up the local app →</a>
+      <a href="https://github.com/akolybelnikov/go-simd/blob/main/docs/where-to-run.md">Examples: browser, local machine and cloud →</a>
     </section>
 
     <div class="tabs" role="tablist" aria-label="SIMD lab">
@@ -70,7 +82,7 @@
           <p id="catalog-size-explanation" class="meta">SIMD works in groups of values; group size depends on the operation, data type, and vector width. Leftover values use the selected method's remainder handling. Preview the comparison for partial-vector, scalar-tail, or padding details.</p>
           <p class="meta">Size matters: tiny arrays can spend more time on call/setup and remainder handling than arithmetic. Millions of values can amortize those costs, while data movement may limit gains. For float32, 1,024 values = 4 KiB per input; 1,048,576 = 4 MiB. Addition uses two inputs plus an output (12 MiB at that larger size). These are example sizes, not cache boundaries; SIMD is not guaranteed to win.</p>
           <button class="primary local-only" type="submit" id="catalog-submit">Preview comparison <span aria-hidden="true">→</span></button>
-          <button class="primary public-only" type="button" data-public-tab="compare">Run comparisons locally <span aria-hidden="true">→</span></button>
+          <button class="primary public-only" type="button" data-public-tab="compare">Choose where to run <span aria-hidden="true">→</span></button>
         </form>
         <p id="catalog-preview-status" class="status" role="status"></p>
         <details>
@@ -83,13 +95,14 @@
 
     <section class="workspace compare-workspace" id="panel-compare" role="tabpanel" aria-labelledby="tab-compare" tabindex="0" hidden>
         <section class="card setup public-only" aria-labelledby="local-setup-title">
-          <h2 id="local-setup-title">Run on your machine</h2>
-          <p><a href="browser/">Try addition in your browser: seven sizes up to 4,194,304 values →</a>. Experimental, runs locally, no installation.</p>
-          <p>Launch the Go app from a terminal:</p>
+          <h2 id="local-setup-title">Browser demo or native measurement?</h2>
+          <p><a href="browser/">Open the WebAssembly demo →</a> to try addition immediately, without installation. It measures the browser runtime on your current device.</p>
+          <p>For native Go measurements, install on the machine you want to measure. On your own computer, launch:</p>
           <pre><code>simdlab ui</code></pre>
           <p>Its private browser window lets you select an operation, preview the methods and array size, and choose Run locally. Keep the terminal running while you measure.</p>
-          <p><a href="download.html">Build and launch instructions →</a></p>
-          <p class="meta">This public website shows saved evidence. Measurements run on the machine that launches simdlab.</p>
+          <p>For a cloud VM, install there and use <code>./simdlab run addition</code> over SSH. The VM runs the benchmark and saves its report.</p>
+          <p><a href="download.html#local">Local installation →</a> · <a href="download.html#cloud">Cloud/SSH example →</a></p>
+          <p class="meta">Where the native executable runs is where measurement happens. Opening the public demo on your laptop measures your laptop's browser runtime.</p>
         </section>
         <section class="card setup local-only" aria-labelledby="comparison-title">
           <header class="section-head">
