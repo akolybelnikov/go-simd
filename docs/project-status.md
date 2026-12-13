@@ -14,30 +14,32 @@ Update this page when shipped scope or delivery priorities change.
 | Local browser UI | Explore/Compare/Results, saved captures, repeat plots/tables, Markdown downloads and bundled wiki | [Local UI guide](local-ui.md), `cmd/simdlab/ui*` |
 | Optional AI assistance | Clipboard handoff, OpenAI/Ollama chat, explicit model configuration and installed Ollama model selection | [Chat implementation and remaining evaluation](ai-chat-improvement-plan.md) |
 | Public UI | Shared interface, full catalog, bundled sample, report downloads and automatic GitHub Pages deployment from `main` | [Live UI](https://akolybelnikov.github.io/go-simd/), [deployment guide](github-pages.md), [first successful deployment](https://github.com/akolybelnikov/go-simd/actions/runs/49112501328) |
-| Release packaging | Windows/Linux amd64 archives, SHA-256 checksums, notices, standalone CLI/UI smoke tests and verification of downloaded draft assets | [Release guide](releases.md), [workflow](../.github/workflows/release.yml), `scripts/package-simdlab.py` |
+| Binary releases | Published v0.1.0 Windows/Linux amd64 archives with SHA-256 checksums and notices; downloaded native assets pass standalone CLI/UI smoke tests | [Release v0.1.0](https://github.com/akolybelnikov/go-simd/releases/tag/v0.1.0), [release guide](releases.md), [verification run](https://github.com/akolybelnikov/go-simd/actions/runs/49120188065) |
 | Legacy capture fix | Retain known benchmark rows whose zero elapsed time omits `ns/op`, when both allocation counters are present; preserve iterations and leave exact duration unavailable | `internal/result/legacy.go`, `TestReadLegacyRetainsZeroDuration`; predicate failures include fixture/backend context |
 
 The public website is a static preview. Benchmarks, importing other captures,
 and agent chat run through the local app. The recorded sample describes its
 measuring host. The site does not benchmark the visitor's CPU.
 
-No prebuilt release has been published. Local browser chat remains experimental;
+[v0.1.0](https://github.com/akolybelnikov/go-simd/releases/tag/v0.1.0) is the first
+published binary release. Local browser chat remains experimental;
 no evaluated local model is currently recommended for it. Implemented provider
 integration does not close the model quality and latency gates.
 
 ## Delivery priorities
 
-1. **Publish the first verified binary release.** Select a version, run the
-   native archive/checksum workflow, verify the downloaded archives outside the
-   checkout, then publish the release and update site download links. Packaging
-   is implemented; publication and downloaded-release verification remain open.
-2. **Qualify AI chat models.** Continue the existing
+1. **Qualify AI chat models.** Continue the existing
    [evaluation plan](ai-chat-improvement-plan.md), including numerical honesty,
    operation/type selection, result grounding, comparison drafts and latency.
    Model recommendations require evidence from the intended configuration.
-3. **Complete separately selected analysis/reporting work.** Single-capture
+2. **Complete separately selected analysis/reporting work.** Single-capture
    descriptive facts are present. Cross-capture analysis and standalone offline
    HTML remain separate work; the Pages sample does not complete those features.
+
+The first binary-release milestone is complete: signed `v0.1.0` points to
+`eb9a5f8`, both native downloaded-draft checks passed, and the public archive
+hashes were verified after publication. Future releases use the same staged
+verification process. New platforms still require native execution evidence.
 
 Public benchmark execution, browser-to-loopback connections, additional hosted
 providers, arbitrary workload import, cloud-cost advice and new operation

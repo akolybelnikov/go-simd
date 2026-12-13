@@ -1,7 +1,7 @@
 # go-simd
 
 Compare ordinary and vectorized Go operations on generated arrays. Timings
-describe the operation on the machine running the lab. [Install the CLI](docs/cli.md#install-the-cli-from-source)
+describe the operation on the machine running the lab. [Download simdlab](docs/releases.md)
 to get started.
 
 ## Open the local browser UI
@@ -309,8 +309,11 @@ Make equivalents: `make build` and `make install`. Installation uses `GOBIN`,
 or the Go workspace's `bin` directory when unset; add it to PATH. Windows builds
 produce `bin/simdbench.exe`, `bin/simdreport.exe` and `bin/simdlab.exe`; POSIX
 builds omit `.exe`.
-Copy compatible binaries to a server or invoke them by absolute path. A prebuilt
-release download/package-manager installer is not supplied yet.
+Copy compatible binaries to a server or invoke them by absolute path. Native
+Windows amd64 and Linux amd64 `simdlab` archives and SHA-256 checksums are
+available in [v0.1.0](https://github.com/akolybelnikov/go-simd/releases/tag/v0.1.0).
+See the [binary release guide](docs/releases.md) to verify, extract and launch.
+Build `simdbench` and `simdreport` from source using the commands above.
 
 See [installation and remote use](https://github.com/akolybelnikov/go-simd/wiki/03-Command-registry#build-install-and-run-remotely)
 for cross-compilation, copying binaries and SSH examples. Windows/amd64 and

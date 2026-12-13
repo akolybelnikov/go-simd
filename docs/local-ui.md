@@ -119,6 +119,6 @@ The [public preview](https://akolybelnikov.github.io/go-simd/) reuses the local
 UI to browse the catalog and inspect a saved sum capture, including its repeat
 plot, table, and downloadable Markdown report. The site shows the recorded
 sample host. Running benchmarks, opening other captures, and agent chat use
-the local app. Prebuilt releases have not been published yet; follow the source
-installation guide. See [GitHub Pages deployment](github-pages.md) for the
+the local app. Download the [verified native packages](releases.md) for Windows
+amd64 or Linux amd64. See [GitHub Pages deployment](github-pages.md) for the
 build, automatic deployment workflow, and local preview commands.

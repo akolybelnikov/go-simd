@@ -1,5 +1,12 @@
 # Binary releases
 
+Current release: **[v0.1.0](https://github.com/akolybelnikov/go-simd/releases/tag/v0.1.0)**.
+
+| Platform | Download | Checksum |
+| --- | --- | --- |
+| Windows amd64 | [ZIP](https://github.com/akolybelnikov/go-simd/releases/download/v0.1.0/simdlab-windows-amd64.zip) | [SHA-256](https://github.com/akolybelnikov/go-simd/releases/download/v0.1.0/simdlab-windows-amd64.zip.sha256) |
+| Linux amd64 | [tar.gz](https://github.com/akolybelnikov/go-simd/releases/download/v0.1.0/simdlab-linux-amd64.tar.gz) | [SHA-256](https://github.com/akolybelnikov/go-simd/releases/download/v0.1.0/simdlab-linux-amd64.tar.gz.sha256) |
+
 SIMD Lab packages target **Windows amd64** and **Linux amd64**, with native
 execution checked on GitHub's Windows and Ubuntu runners. Each archive contains
 `simdlab`, a quick start, and third-party notices. Go and Ollama are unnecessary

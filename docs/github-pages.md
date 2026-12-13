@@ -48,5 +48,7 @@ Open <http://localhost:8080/site/>. Serving under `/site/` also checks that
 assets work under a project subpath. On Linux, build `bin/simdlab` with
 `GOEXPERIMENT=simd` and use that path with `--binary`.
 
-The download/setup page links to source installation until the first verified
-release is published. Release packaging and publishing remain a separate step.
+The download/setup page links to the verified `v0.1.0` Windows/Linux archives
+and their SHA-256 files, with source installation still available. See the
+[release guide](releases.md). Release packaging and publishing are separate
+from Pages deployment; update pinned links when a new release is verified.

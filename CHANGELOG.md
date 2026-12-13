@@ -5,6 +5,15 @@ product roadmap phases; M0 is the architecture behavior-freeze milestone.
 
 ## Unreleased
 
+## v0.1.0 — 2026-12-13
+
+- Publish the first native `simdlab` binaries for Windows amd64 and Linux amd64
+  with SHA-256 files, quick start and third-party notices. Verify the actual
+  uploaded archives on fresh native runners before publication, then check the
+  public downloads. Add verified download links to the public site and guides.
+- [Release assets and notes](https://github.com/akolybelnikov/go-simd/releases/tag/v0.1.0)
+  · [native build and download verification](https://github.com/akolybelnikov/go-simd/actions/runs/49120188065).
+
 ### Native release verification — 2026-12-13
 
 - Package runtime/dependency notices with the native Windows/Linux amd64 app.

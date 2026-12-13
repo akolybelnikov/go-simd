@@ -1,5 +1,13 @@
 # CLI setup and reference
 
+## Download simdlab
+
+Get the native Windows amd64 or Linux amd64 archive and matching SHA-256 file
+from [v0.1.0](https://github.com/akolybelnikov/go-simd/releases/tag/v0.1.0).
+Follow the [binary release guide](releases.md) to verify and launch the local
+browser UI or run the CLI starter. These packages run without Go or Ollama.
+Use the source instructions below for `simdbench`, `simdreport`, or development.
+
 ## Install the CLI from source
 
 For a fresh checkout, run `git clone https://github.com/akolybelnikov/go-simd.git`
