@@ -94,6 +94,7 @@ def build(binary: Path, output: Path) -> None:
                 landing = (root / "site/index.html").read_text(encoding="utf-8")
                 assets["download.html"] = landing.replace('href="style.css"', 'href="download.css"')
                 assets["download.css"] = (root / "site/style.css").read_text(encoding="utf-8")
+                assets["privacy.html"] = (root / "site/privacy.html").read_text(encoding="utf-8")
                 # Fail closed if a launch credential ever leaks through an exported payload.
                 if any(parsed.fragment in text for text in assets.values()):
                     raise RuntimeError("A private session reference was found in the export.")

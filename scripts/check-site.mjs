@@ -30,12 +30,51 @@ assert(result.caveats.some((caveat) => caveat.includes("rounded result")));
 assert.match(result.report, /Individual repeat timings/);
 for (const key of ["chat_ref", "evidence", "report_path"]) assert(!(key in result));
 assert(existsSync(resolve(root, ".nojekyll")));
+const measurementID = process.env.SIMDLAB_GA_MEASUREMENT_ID?.trim() || "";
+const publicPages = ["index.html", "download.html", "browser/index.html", "privacy.html"];
+for (const file of publicPages) {
+  const page = read(file);
+  assert.match(page, /<meta name="description"/, file);
+  assert.match(page, /property="og:title"/, file);
+  assert.match(page, /property="og:description"/, file);
+  assert.match(page, /property="og:image" content="https:\/\/akolybelnikov\.github\.io\/go-simd\/assets\/social-card\.png"/, file);
+  assert.match(page, /rel="canonical"/, file);
+  assert.match(page, /favicon\.svg/, file);
+  assert.match(page, /Privacy/, file);
+  if (measurementID) {
+    assert.match(page, new RegExp(`data-ga-id="${measurementID}"`), file);
+    assert.match(page, /analytics\.css/, file);
+  } else {
+    assert.doesNotMatch(page, /data-ga-id|googletagmanager\.com/, file);
+  }
+}
+assert(existsSync(resolve(root, "assets/favicon.svg")));
+assert(existsSync(resolve(root, "assets/favicon-32.png")));
+assert(existsSync(resolve(root, "assets/apple-touch-icon.png")));
+assert(existsSync(resolve(root, "assets/favicon.ico")));
+const socialCard = readFileSync(resolve(root, "assets/social-card.png"));
+assert.deepEqual([...socialCard.subarray(0, 8)], [137, 80, 78, 71, 13, 10, 26, 10]);
+assert.equal(socialCard.readUInt32BE(16), 1200);
+assert.equal(socialCard.readUInt32BE(20), 630);
+assert.match(read("robots.txt"), /Sitemap: https:\/\/akolybelnikov\.github\.io\/go-simd\/sitemap\.xml/);
+assert.match(read("sitemap.xml"), /https:\/\/akolybelnikov\.github\.io\/go-simd\/browser\//);
+assert.match(read("sitemap.xml"), /https:\/\/akolybelnikov\.github\.io\/go-simd\/privacy\.html/);
+if (measurementID) {
+  const policy = read("index.html").match(/Content-Security-Policy[^>]+content="([^"]+)"/)?.[1] || "";
+  assert.match(policy, /www\.googletagmanager\.com/);
+  assert.match(policy, /www\.google-analytics\.com/);
+  assert(existsSync(resolve(root, "assets/analytics.js")));
+  assert(existsSync(resolve(root, "assets/analytics.css")));
+  new Script(read("assets/analytics.js"));
+} else {
+  assert(!existsSync(resolve(root, "assets/analytics.js")));
+}
 const html = read("index.html");
 assert.match(html, /data-mode="public"/);
 assert.match(html, /Public UI preview/);
 assert.match(html, /Content-Security-Policy/);
 assert.match(html, /not this browser's machine/);
-for (const file of ["index.html", "download.html", "browser/index.html"]) {
+for (const file of [...publicPages]) {
   for (const [, target] of read(file).matchAll(/(?:href|src)="([^"]+)"/g)) {
     assert(!target.startsWith("/"), `${file}: root-relative link breaks project hosting: ${target}`);
     const url = new URL(target, `https://example.test/go-simd/${file}`);

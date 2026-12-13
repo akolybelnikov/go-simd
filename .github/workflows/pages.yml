@@ -11,7 +11,13 @@ on:
       - "examples/browserwasm/**"
       - "scripts/build-browser-wasm.py"
       - "scripts/build-site.py"
+      - "scripts/finalize-site.py"
+      - "scripts/generate-site-assets.py"
       - "scripts/check-site.mjs"
+      - "scripts/analytics.test.mjs"
+      - "scripts/test_site.py"
+      - "site/analytics.js"
+      - "site/analytics.css"
       - "go.mod"
       - "go.sum"
       - ".github/workflows/pages.yml"
@@ -24,7 +30,13 @@ on:
       - "examples/browserwasm/**"
       - "scripts/build-browser-wasm.py"
       - "scripts/build-site.py"
+      - "scripts/finalize-site.py"
+      - "scripts/generate-site-assets.py"
       - "scripts/check-site.mjs"
+      - "scripts/analytics.test.mjs"
+      - "scripts/test_site.py"
+      - "site/analytics.js"
+      - "site/analytics.css"
       - "go.mod"
       - "go.sum"
       - ".github/workflows/pages.yml"
@@ -59,8 +71,16 @@ jobs:
       - run: go build -trimpath -o bin/simdlab ./cmd/simdlab
       - run: python scripts/build-site.py --binary bin/simdlab --output dist/site
       - run: python scripts/build-browser-wasm.py --output dist/site/browser
-      - run: node --test examples/browserwasm/report.test.mjs
-      - run: node scripts/check-site.mjs dist/site
+      - run: python -m unittest discover -s scripts -p 'test_site.py'
+      - name: Finalize static pages
+        env:
+          SIMDLAB_GA_MEASUREMENT_ID: ${{ vars.GA_MEASUREMENT_ID }}
+        run: python scripts/finalize-site.py --output dist/site
+      - run: node --test examples/browserwasm/report.test.mjs scripts/analytics.test.mjs
+      - name: Verify static site
+        env:
+          SIMDLAB_GA_MEASUREMENT_ID: ${{ vars.GA_MEASUREMENT_ID }}
+        run: node scripts/check-site.mjs dist/site
       - uses: actions/upload-pages-artifact@v4
         with:
           path: dist/site

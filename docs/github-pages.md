@@ -33,6 +33,30 @@ once for this repository. The deploy job requires `pages: write` and
 `id-token: write`; the build job only reads repository contents.
 [GitHub Pages custom workflows](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages)
 
+## Analytics, link previews, and indexing
+
+The export can include optional Google Analytics 4 page-view tracking. To enable
+it, create a repository Actions variable named `GA_MEASUREMENT_ID` containing
+the public `G-...` measurement ID. Do not put an API secret in the repository
+or browser code. If the variable is unset, no Analytics code is included.
+Hosted pages ask visitors to opt in before loading Google's tag; visitors can
+decline or change their choice from **Privacy settings** in the footer.
+
+Analytics records page views only. It does not send generated arrays, benchmark
+outputs, or timings. The browser runner continues to keep measurements on the
+visitor's device, and the locally installed native UI does not load website
+analytics. Enabling Google Analytics makes an external Google request after
+consent. The generated `privacy.html` explains the site's handling.
+
+The Pages build generates the SIMD Lab favicon/app icons and a 1200 x 630 PNG
+social card, then adds canonical URLs, Open Graph/Twitter preview metadata,
+`robots.txt`, and `sitemap.xml` to the homepage, download page, and browser
+runner. These files are static so social preview crawlers can read them without
+running JavaScript or WebAssembly. The public homepage is exported from the
+embedded UI; `site/index.html` becomes `download.html`, so the finalization
+step applies metadata to the generated pages rather than relying on one source
+HTML file.
+
 The build launches a temporary native app, exports its catalog, and passes the
 committed sample through the existing capture reader, analysis, and report
 renderer. It never calls the benchmark run endpoint or a model. The browser
