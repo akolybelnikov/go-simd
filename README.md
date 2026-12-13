@@ -30,6 +30,11 @@ Use the CLI for scripts, automation, and SSH. The public site source provides
 downloads, documentation, and a sample report. See the [browser guide](docs/local-ui.md)
 for the local app and saved reports.
 
+For interpretation in current source builds, **Results → Interpret results with
+AI** recommends copying or saving selected evidence for your existing assistant,
+including Copilot. The [interpretation guide](docs/wiki/35-Interpret-results-with-your-assistant.md)
+explains the handoff and which controls are newer than `v0.1.0`.
+
 ## Run directly
 
 ```text

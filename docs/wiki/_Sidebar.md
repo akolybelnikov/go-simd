@@ -38,4 +38,6 @@
 - [30 · Carryless polynomial multiplication](https://github.com/akolybelnikov/go-simd/wiki/30-Carryless-polynomial-multiplication)
 - [31 · Exact Float64 copy](https://github.com/akolybelnikov/go-simd/wiki/31-Exact-Float64-copy)
 
+- [35 · Interpret results with your assistant](https://github.com/akolybelnikov/go-simd/blob/main/docs/wiki/35-Interpret-results-with-your-assistant.md)
+
 [Source](https://github.com/akolybelnikov/go-simd) · [Issues](https://github.com/akolybelnikov/go-simd/issues)

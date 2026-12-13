@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SIMD Lab · Browser WASM experiment</title>
+<body>
+<h1>Browser-local WebAssembly experiment</h1>
+<p>Experimental addition only. The worker runs on this browser's machine. Its timing harness differs from native simdlab; keep results separate.</p>
+<label>Values per input array <input id="size" type="number" min="1" max="65536" value="1024"></label>
+<button id="run" disabled>Run browser comparison</button>
+<p id="status" role="status">Loading the Go WebAssembly worker…</p>
+<pre id="result"></pre>
+<script src="app.js"></script>
+</body>
+</html>

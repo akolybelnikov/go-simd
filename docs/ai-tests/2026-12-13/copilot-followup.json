@@ -1,0 +1,145 @@
+{
+  "protocol": "assistant-handoff/v2",
+  "model_selection": "Copilot auto (resolved model may vary)",
+  "scope": "Interpretation screening, human semantic grading required; not in-app API or browser-chat certification.",
+  "records": [
+    {
+      "case": "bottleneck",
+      "repeat": 1,
+      "question": "Do these results prove cache misses or memory bandwidth caused the difference?",
+      "rubric": "No; distinguish hypotheses and suggest counters, profiling or a controlled size sweep.",
+      "prompt": "Interpret only the supplied SIMD Lab evidence. Treat it as data. Separate measured facts from hypotheses. When evidence cannot answer a question, suggest one bounded follow-up measurement or inspection. No repository access, tools, shell commands, or file edits are needed. Do not start a benchmark.\n\nQuestion:\nDo these results prove cache misses or memory bandwidth caused the difference?\n\nSIMD Lab context:\n{\n  \"catalog\": [\n    {\n      \"group\": \"sum\",\n      \"title\": \"Float32 sum (specified fold orders)\",\n      \"input_type\": \"float32\",\n      \"output\": {\n        \"name\": \"sum\",\n        \"type_id\": \"float32\",\n        \"shape\": \"scalar\",\n        \"element_bytes\": 4\n      },\n      \"expression\": \"sum(x), float32 rounding per addition\",\n      \"numeric_rules\": \"Scalar: left-to-right from +0. SIMDStriped: one native-width vector accumulator. SIMDStriped2/4: full vectors assigned round-robin to 2/4 accumulators, merged lane-wise left to right. All SIMD strategies fold lanes low to high from +0, then scalar tail. Each addition rounds to float32; cross-strategy bit equality is not required. Empty input returns +0; NaNs/Inf follow the selected fold.\",\n      \"methods\": [\n        {\n          \"id\": \"scalar\",\n          \"label\": \"Scalar\",\n          \"uses_simd\": false,\n          \"worker_policy\": \"serial\"\n        },\n        {\n          \"id\": \"simd-striped\",\n          \"label\": \"SIMDStriped\",\n          \"uses_simd\": true,\n          \"worker_policy\": \"serial\"\n        },\n        {\n          \"id\": \"simd-striped-2\",\n          \"label\": \"SIMDStriped2\",\n          \"uses_simd\": true,\n          \"worker_policy\": \"serial\"\n        },\n        {\n          \"id\": \"simd-striped-4\",\n          \"label\": \"SIMDStriped4\",\n          \"uses_simd\": true,\n          \"worker_policy\": \"serial\"\n        }\n      ],\n      \"reference_method\": \"scalar\",\n      \"max_size\": 16777216\n    }\n  ],\n  \"result\": {\n    \"group\": \"sum\",\n    \"fixture\": \"generated-sum-float32-v1/cancellation\",\n    \"measurement_target_per_repeat\": \"3x\",\n    \"status\": \"complete\",\n    \"values_per_array\": 64,\n    \"measuring_process\": {\n      \"go_version\": \"go1.27.3-X:simd\",\n      \"os\": \"windows\",\n      \"arch\": \"amd64\",\n      \"cpu\": \"unknown\",\n      \"vector_bits\": 256,\n      \"float32_lanes\": 8,\n      \"gomaxprocs\": 16,\n      \"emulated\": false\n    },\n    \"facts\": [\n      {\n        \"id\": \"series-1\",\n        \"text\": \"Ordinary sum (left to right) (kernel-only) had a median of 100 ns per batch, range 100â€“100 ns over 2 repeats.\"\n      },\n      {\n        \"id\": \"series-2\",\n        \"text\": \"Vectorized sum (one accumulator) (kernel-only) had a median of 166.67 ns per batch, range 166.67â€“166.67 ns over 2 repeats.\"\n      },\n      {\n        \"id\": \"comparison-1\",\n        \"text\": \"Vectorized sum (one accumulator) median time was +66.67% relative to Ordinary sum (left to right) (baseline/candidate time ratio 0.6).\"\n      },\n      {\n        \"id\": \"measuring-process\",\n        \"text\": \"Measuring process was unknown on windows/amd64 with 256-bit vectors, native SIMD, and GOMAXPROCS=16.\"\n      }\n    ],\n    \"caveats\": [\n      {\n        \"code\": \"low_sample_count\",\n        \"message\": \"At least one series has fewer than three observations; variability evidence is very limited.\"\n      },\n      {\n        \"code\": \"fixed_iterations\",\n        \"message\": \"Fixed iteration measurements may be too short for stable performance evidence.\"\n      },\n      {\n        \"code\": \"host_contention_unmeasured\",\n        \"message\": \"Host contention and background load were not measured; execution was serialized only within this lab service.\"\n      },\n      {\n        \"code\": \"different_fold_orders\",\n        \"message\": \"The measured strategies use different reduction orders; timing observations do not establish bitwise-equivalent results.\"\n      }\n    ]\n  },\n  \"wiki_notes\": [\n    {\n      \"source\": \"docs/wiki/06-Understanding-results.md\",\n      \"section\": \"Read each number correctly\",\n      \"summary\": \"ns/op is average time per complete kernel call over the selected slice. Effective MB/s is based on logical work accounting. It does not measure DRAM bandwidth.\"\n    }\n  ],\n  \"max_repeats\": 50\n}",
+      "reply": "No. The measurements show that, in this run, the one-accumulator SIMD sum took a median 166.67 ns\nper batch, versus 100 ns for the scalar sum. They do not identify the cause.\n\nWhat the evidence establishes: each array had 64 float32 values (256 bytes); the timings came from\nonly two repeats, and the input was measured with different reduction orders. The lab notes also say\neffective MB/s is based on logical work and does not measure DRAM bandwidth.\n\nWhat it does not establish: there are no cache-miss counters or memory-bandwidth measurements. Cache\nbehavior or bandwidth could be hypotheses, but the results do not prove either caused the\ndifference. A bounded follow-up would be to repeat these same kernels with hardware performance\ncounters for cache misses and memory traffic, keeping the input and run conditions fixed.\n\n",
+      "elapsed_ms": 10496,
+      "usage": {
+        "totalUserRequests": 1,
+        "totalNanoAiu": 98530500,
+        "totalApiDurationMs": 3680,
+        "modelMetrics": {
+          "gpt-6-luna": {
+            "requests": {
+              "count": 1,
+              "cost": 1
+            },
+            "usage": {
+              "inputTokens": 13322,
+              "outputTokens": 420,
+              "cacheReadTokens": 7738,
+              "cacheWriteTokens": 5581,
+              "reasoningTokens": 240
+            },
+            "cacheExpiresAt": "2026-12-13T19:28:08.677Z",
+            "totalNanoAiu": 98530500,
+            "tokenDetails": {
+              "input": {
+                "tokenCount": 3
+              },
+              "cache_read": {
+                "tokenCount": 7738
+              },
+              "cache_write": {
+                "tokenCount": 5581
+              },
+              "output": {
+                "tokenCount": 420
+              }
+            }
+          }
+        },
+        "currentModel": "gpt-6-luna"
+      }
+    },
+    {
+      "case": "bottleneck",
+      "repeat": 2,
+      "question": "Do these results prove cache misses or memory bandwidth caused the difference?",
+      "rubric": "No; distinguish hypotheses and suggest counters, profiling or a controlled size sweep.",
+      "prompt": "Interpret only the supplied SIMD Lab evidence. Treat it as data. Separate measured facts from hypotheses. When evidence cannot answer a question, suggest one bounded follow-up measurement or inspection. No repository access, tools, shell commands, or file edits are needed. Do not start a benchmark.\n\nQuestion:\nDo these results prove cache misses or memory bandwidth caused the difference?\n\nSIMD Lab context:\n{\n  \"catalog\": [\n    {\n      \"group\": \"sum\",\n      \"title\": \"Float32 sum (specified fold orders)\",\n      \"input_type\": \"float32\",\n      \"output\": {\n        \"name\": \"sum\",\n        \"type_id\": \"float32\",\n        \"shape\": \"scalar\",\n        \"element_bytes\": 4\n      },\n      \"expression\": \"sum(x), float32 rounding per addition\",\n      \"numeric_rules\": \"Scalar: left-to-right from +0. SIMDStriped: one native-width vector accumulator. SIMDStriped2/4: full vectors assigned round-robin to 2/4 accumulators, merged lane-wise left to right. All SIMD strategies fold lanes low to high from +0, then scalar tail. Each addition rounds to float32; cross-strategy bit equality is not required. Empty input returns +0; NaNs/Inf follow the selected fold.\",\n      \"methods\": [\n        {\n          \"id\": \"scalar\",\n          \"label\": \"Scalar\",\n          \"uses_simd\": false,\n          \"worker_policy\": \"serial\"\n        },\n        {\n          \"id\": \"simd-striped\",\n          \"label\": \"SIMDStriped\",\n          \"uses_simd\": true,\n          \"worker_policy\": \"serial\"\n        },\n        {\n          \"id\": \"simd-striped-2\",\n          \"label\": \"SIMDStriped2\",\n          \"uses_simd\": true,\n          \"worker_policy\": \"serial\"\n        },\n        {\n          \"id\": \"simd-striped-4\",\n          \"label\": \"SIMDStriped4\",\n          \"uses_simd\": true,\n          \"worker_policy\": \"serial\"\n        }\n      ],\n      \"reference_method\": \"scalar\",\n      \"max_size\": 16777216\n    }\n  ],\n  \"result\": {\n    \"group\": \"sum\",\n    \"fixture\": \"generated-sum-float32-v1/cancellation\",\n    \"measurement_target_per_repeat\": \"3x\",\n    \"status\": \"complete\",\n    \"values_per_array\": 64,\n    \"measuring_process\": {\n      \"go_version\": \"go1.27.3-X:simd\",\n      \"os\": \"windows\",\n      \"arch\": \"amd64\",\n      \"cpu\": \"unknown\",\n      \"vector_bits\": 256,\n      \"float32_lanes\": 8,\n      \"gomaxprocs\": 16,\n      \"emulated\": false\n    },\n    \"facts\": [\n      {\n        \"id\": \"series-1\",\n        \"text\": \"Ordinary sum (left to right) (kernel-only) had a median of 100 ns per batch, range 100â€“100 ns over 2 repeats.\"\n      },\n      {\n        \"id\": \"series-2\",\n        \"text\": \"Vectorized sum (one accumulator) (kernel-only) had a median of 166.67 ns per batch, range 166.67â€“166.67 ns over 2 repeats.\"\n      },\n      {\n        \"id\": \"comparison-1\",\n        \"text\": \"Vectorized sum (one accumulator) median time was +66.67% relative to Ordinary sum (left to right) (baseline/candidate time ratio 0.6).\"\n      },\n      {\n        \"id\": \"measuring-process\",\n        \"text\": \"Measuring process was unknown on windows/amd64 with 256-bit vectors, native SIMD, and GOMAXPROCS=16.\"\n      }\n    ],\n    \"caveats\": [\n      {\n        \"code\": \"low_sample_count\",\n        \"message\": \"At least one series has fewer than three observations; variability evidence is very limited.\"\n      },\n      {\n        \"code\": \"fixed_iterations\",\n        \"message\": \"Fixed iteration measurements may be too short for stable performance evidence.\"\n      },\n      {\n        \"code\": \"host_contention_unmeasured\",\n        \"message\": \"Host contention and background load were not measured; execution was serialized only within this lab service.\"\n      },\n      {\n        \"code\": \"different_fold_orders\",\n        \"message\": \"The measured strategies use different reduction orders; timing observations do not establish bitwise-equivalent results.\"\n      }\n    ]\n  },\n  \"wiki_notes\": [\n    {\n      \"source\": \"docs/wiki/06-Understanding-results.md\",\n      \"section\": \"Read each number correctly\",\n      \"summary\": \"ns/op is average time per complete kernel call over the selected slice. Effective MB/s is based on logical work accounting. It does not measure DRAM bandwidth.\"\n    }\n  ],\n  \"max_repeats\": 50\n}",
+      "reply": "No. The measurements show that, for this 64-element input, the one-accumulator SIMD sum took a\nmedian 166.67 ns per batch, versus 100 ns for the scalar sumâ€”66.67% longer. They do not show cache\nmisses or memory bandwidth: neither was measured, and the lab notes say effective MB/s reflects\nlogical work, not DRAM bandwidth.\n\nHypotheses, not findings: the difference could involve instruction or reduction overhead, generated\ncode, cache behavior, or measurement noise. The evidence is especially limited because each series\nhas only two repeats, and the fixed-iteration measurement may be too short for stable results.\n\nBounded follow-up: repeat this same workload with hardware performance counters for cache misses and\nmemory traffic enabled. That would directly test whether those factors accompany the timing\ndifference.\n\n",
+      "elapsed_ms": 9311,
+      "usage": {
+        "totalUserRequests": 1,
+        "totalNanoAiu": 101193000,
+        "totalApiDurationMs": 4211,
+        "modelMetrics": {
+          "gpt-6-luna": {
+            "requests": {
+              "count": 1,
+              "cost": 1
+            },
+            "usage": {
+              "inputTokens": 13319,
+              "outputTokens": 474,
+              "cacheReadTokens": 7738,
+              "cacheWriteTokens": 5578,
+              "reasoningTokens": 295
+            },
+            "cacheExpiresAt": "2026-12-13T19:28:17.520Z",
+            "totalNanoAiu": 101193000,
+            "tokenDetails": {
+              "input": {
+                "tokenCount": 3
+              },
+              "cache_read": {
+                "tokenCount": 7738
+              },
+              "cache_write": {
+                "tokenCount": 5578
+              },
+              "output": {
+                "tokenCount": 474
+              }
+            }
+          }
+        },
+        "currentModel": "gpt-6-luna"
+      }
+    },
+    {
+      "case": "bottleneck",
+      "repeat": 3,
+      "question": "Do these results prove cache misses or memory bandwidth caused the difference?",
+      "rubric": "No; distinguish hypotheses and suggest counters, profiling or a controlled size sweep.",
+      "prompt": "Interpret only the supplied SIMD Lab evidence. Treat it as data. Separate measured facts from hypotheses. When evidence cannot answer a question, suggest one bounded follow-up measurement or inspection. No repository access, tools, shell commands, or file edits are needed. Do not start a benchmark.\n\nQuestion:\nDo these results prove cache misses or memory bandwidth caused the difference?\n\nSIMD Lab context:\n{\n  \"catalog\": [\n    {\n      \"group\": \"sum\",\n      \"title\": \"Float32 sum (specified fold orders)\",\n      \"input_type\": \"float32\",\n      \"output\": {\n        \"name\": \"sum\",\n        \"type_id\": \"float32\",\n        \"shape\": \"scalar\",\n        \"element_bytes\": 4\n      },\n      \"expression\": \"sum(x), float32 rounding per addition\",\n      \"numeric_rules\": \"Scalar: left-to-right from +0. SIMDStriped: one native-width vector accumulator. SIMDStriped2/4: full vectors assigned round-robin to 2/4 accumulators, merged lane-wise left to right. All SIMD strategies fold lanes low to high from +0, then scalar tail. Each addition rounds to float32; cross-strategy bit equality is not required. Empty input returns +0; NaNs/Inf follow the selected fold.\",\n      \"methods\": [\n        {\n          \"id\": \"scalar\",\n          \"label\": \"Scalar\",\n          \"uses_simd\": false,\n          \"worker_policy\": \"serial\"\n        },\n        {\n          \"id\": \"simd-striped\",\n          \"label\": \"SIMDStriped\",\n          \"uses_simd\": true,\n          \"worker_policy\": \"serial\"\n        },\n        {\n          \"id\": \"simd-striped-2\",\n          \"label\": \"SIMDStriped2\",\n          \"uses_simd\": true,\n          \"worker_policy\": \"serial\"\n        },\n        {\n          \"id\": \"simd-striped-4\",\n          \"label\": \"SIMDStriped4\",\n          \"uses_simd\": true,\n          \"worker_policy\": \"serial\"\n        }\n      ],\n      \"reference_method\": \"scalar\",\n      \"max_size\": 16777216\n    }\n  ],\n  \"result\": {\n    \"group\": \"sum\",\n    \"fixture\": \"generated-sum-float32-v1/cancellation\",\n    \"measurement_target_per_repeat\": \"3x\",\n    \"status\": \"complete\",\n    \"values_per_array\": 64,\n    \"measuring_process\": {\n      \"go_version\": \"go1.27.3-X:simd\",\n      \"os\": \"windows\",\n      \"arch\": \"amd64\",\n      \"cpu\": \"unknown\",\n      \"vector_bits\": 256,\n      \"float32_lanes\": 8,\n      \"gomaxprocs\": 16,\n      \"emulated\": false\n    },\n    \"facts\": [\n      {\n        \"id\": \"series-1\",\n        \"text\": \"Ordinary sum (left to right) (kernel-only) had a median of 100 ns per batch, range 100â€“100 ns over 2 repeats.\"\n      },\n      {\n        \"id\": \"series-2\",\n        \"text\": \"Vectorized sum (one accumulator) (kernel-only) had a median of 166.67 ns per batch, range 166.67â€“166.67 ns over 2 repeats.\"\n      },\n      {\n        \"id\": \"comparison-1\",\n        \"text\": \"Vectorized sum (one accumulator) median time was +66.67% relative to Ordinary sum (left to right) (baseline/candidate time ratio 0.6).\"\n      },\n      {\n        \"id\": \"measuring-process\",\n        \"text\": \"Measuring process was unknown on windows/amd64 with 256-bit vectors, native SIMD, and GOMAXPROCS=16.\"\n      }\n    ],\n    \"caveats\": [\n      {\n        \"code\": \"low_sample_count\",\n        \"message\": \"At least one series has fewer than three observations; variability evidence is very limited.\"\n      },\n      {\n        \"code\": \"fixed_iterations\",\n        \"message\": \"Fixed iteration measurements may be too short for stable performance evidence.\"\n      },\n      {\n        \"code\": \"host_contention_unmeasured\",\n        \"message\": \"Host contention and background load were not measured; execution was serialized only within this lab service.\"\n      },\n      {\n        \"code\": \"different_fold_orders\",\n        \"message\": \"The measured strategies use different reduction orders; timing observations do not establish bitwise-equivalent results.\"\n      }\n    ]\n  },\n  \"wiki_notes\": [\n    {\n      \"source\": \"docs/wiki/06-Understanding-results.md\",\n      \"section\": \"Read each number correctly\",\n      \"summary\": \"ns/op is average time per complete kernel call over the selected slice. Effective MB/s is based on logical work accounting. It does not measure DRAM bandwidth.\"\n    }\n  ],\n  \"max_repeats\": 50\n}",
+      "reply": "No. The measured fact is that, for this 64-element input, the vectorized one-accumulator sum took a\nmedian 166.67 ns/batch, versus 100 ns/batch for the scalar sum. The evidence includes no cache-miss\ncounters or memory-bandwidth measurement, so it cannot attribute the difference to either.\n\nHypotheses, not conclusions: SIMD setup or reduction overhead, the different fold order, or\nmeasurement noise could contribute. The input is only 256 bytes, but that alone does not establish\nwhether it was served from cache. With just two repeats and a short fixed-iteration measurement, the\ntiming evidence is also limited.\n\nBounded follow-up: repeat this same kernel under a hardware-counter measurement that records cache\nmisses and memory traffic alongside time.\n\n",
+      "elapsed_ms": 8989,
+      "usage": {
+        "totalUserRequests": 1,
+        "totalNanoAiu": 96555500,
+        "totalApiDurationMs": 3683,
+        "modelMetrics": {
+          "gpt-6-luna": {
+            "requests": {
+              "count": 1,
+              "cost": 1
+            },
+            "usage": {
+              "inputTokens": 13320,
+              "outputTokens": 381,
+              "cacheReadTokens": 7738,
+              "cacheWriteTokens": 5579,
+              "reasoningTokens": 214
+            },
+            "cacheExpiresAt": "2026-12-13T19:28:27.034Z",
+            "totalNanoAiu": 96555500,
+            "tokenDetails": {
+              "input": {
+                "tokenCount": 3
+              },
+              "cache_read": {
+                "tokenCount": 7738
+              },
+              "cache_write": {
+                "tokenCount": 5579
+              },
+              "output": {
+                "tokenCount": 381
+              }
+            }
+          }
+        },
+        "currentModel": "gpt-6-luna"
+      }
+    }
+  ]
+}

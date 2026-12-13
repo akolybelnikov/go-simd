@@ -13,6 +13,9 @@ Update this page when shipped scope or delivery priorities change.
 | Descriptive analysis | Single-capture medians, means, observed ranges, sample standard deviation/IQR when available, comparison facts and caveats | `internal/analysis/interpret.go`, `internal/analysis/interpret_test.go` |
 | Local browser UI | Explore/Compare/Results, saved captures, repeat plots/tables, Markdown downloads and bundled wiki | [Local UI guide](local-ui.md), `cmd/simdlab/ui*` |
 | Optional AI assistance | Clipboard handoff, OpenAI/Ollama chat, explicit model configuration and installed Ollama model selection | [Chat implementation and remaining evaluation](ai-chat-improvement-plan.md) |
+| Interpretation handoff (current source) | Recommended copy defaults, Copilot copy option and Markdown context download; also available on the public sample | [Interpretation guide](wiki/35-Interpret-results-with-your-assistant.md) |
+| Live handoff screening | 18 Copilot Auto replies plus three focused prompt-refinement replies; manually reviewed, no fixed-model recommendation | [Dated findings](ai-tests/2026-12-13/README.md) |
+| Browser WASM feasibility | Addition-only worker built and ran with actual 128-bit SIMD, separate harness and production gates | [Prototype and build](../examples/browserwasm/README.md) |
 | Public UI | Shared interface, full catalog, bundled sample, report downloads and automatic GitHub Pages deployment from `main` | [Live UI](https://akolybelnikov.github.io/go-simd/), [deployment guide](github-pages.md), [first successful deployment](https://github.com/akolybelnikov/go-simd/actions/runs/49112501328) |
 | Binary releases | Published v0.1.0 Windows/Linux amd64 archives with SHA-256 checksums and notices; downloaded native assets pass standalone CLI/UI smoke tests | [Release v0.1.0](https://github.com/akolybelnikov/go-simd/releases/tag/v0.1.0), [release guide](releases.md), [verification run](https://github.com/akolybelnikov/go-simd/actions/runs/49120188065) |
 | Legacy capture fix | Retain known benchmark rows whose zero elapsed time omits `ns/op`, when both allocation counters are present; preserve iterations and leave exact duration unavailable | `internal/result/legacy.go`, `TestReadLegacyRetainsZeroDuration`; predicate failures include fixture/backend context |
@@ -32,9 +35,17 @@ integration does not close the model quality and latency gates.
    [evaluation plan](ai-chat-improvement-plan.md), including numerical honesty,
    operation/type selection, result grounding, comparison drafts and latency.
    Model recommendations require evidence from the intended configuration.
+   Prefer evidence handoff to an existing assistant for current users. The
+   Copilot experiment establishes access to its Auto path, not a production
+   in-app adapter or a particular free-model entitlement.
 2. **Complete separately selected analysis/reporting work.** Single-capture
    descriptive facts are present. Cross-capture analysis and standalone offline
    HTML remain separate work; the Pages sample does not complete those features.
+
+Browser-local WASM is a demonstrated exploration path. Integrating a complete
+browser measuring app requires the [prototype's listed gates](../examples/browserwasm/README.md),
+including cancellation, calibration, browser provenance/evidence compatibility
+and cross-browser testing. It is not in the native `v0.1.0` release.
 
 The first binary-release milestone is complete: signed `v0.1.0` points to
 `eb9a5f8`, both native downloaded-draft checks passed, and the public archive

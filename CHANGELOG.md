@@ -5,6 +5,15 @@ product roadmap phases; M0 is the architecture behavior-freeze milestone.
 
 ## Unreleased
 
+- Make AI interpretation the primary Results handoff. Default to copying even
+  when a local model is configured; add an explicit Copilot copy option and a
+  Markdown context download. Enable evidence handoff on the public sample.
+- Add a reusable Copilot interpretation prompt, opt-in repeated handoff
+  evaluation, and dated live findings. Keep Copilot SDK integration distinct
+  from clipboard use and avoid unverified free-model promises.
+- Add an addition-only browser WASM worker feasibility experiment, with
+  separate timing identity and explicit production-integration gates.
+
 ## v0.1.0 — 2026-12-13
 
 - Publish the first native `simdlab` binaries for Windows amd64 and Linux amd64

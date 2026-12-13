@@ -77,6 +77,9 @@ def build(binary: Path, output: Path) -> None:
                     "Explore the available operations, compare two methods, and inspect the individual timings.",
                     "Explore Go operations and inspect sample measurements. Run comparisons with the local app.",
                 )
+                # This guide is tracked in source; the separate GitHub Wiki is not auto-synced.
+                html = html.replace('href="/wiki/35-Interpret-results-with-your-assistant"',
+                                    'href="https://github.com/akolybelnikov/go-simd/blob/main/docs/wiki/35-Interpret-results-with-your-assistant.md"')
                 html = html.replace('href="/wiki/', f'href="{WIKI}')
                 html = html.replace("Measurements describe the machine that ran the benchmark.",
                                     "Sample measurements describe the recorded host, not this browser's machine.")

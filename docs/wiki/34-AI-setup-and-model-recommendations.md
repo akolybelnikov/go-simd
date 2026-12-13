@@ -1,5 +1,9 @@
 # AI setup and model recommendations
 
+For result interpretation, start with the recommended
+[copy/save workflow for your existing assistant or Copilot](35-Interpret-results-with-your-assistant).
+No in-app model is needed to prepare the selected evidence.
+
 Choose an assistant before sending your question. SIMD Lab can help you prepare
 context for an assistant you already use, connect to local Ollama, or use your
 OpenAI API account. Comparisons and the ordinary lab commands work without AI.

@@ -28,7 +28,7 @@
 
     <section class="card public-only public-intro" aria-label="Public preview">
       <strong>Public UI preview</strong>
-      <p>Browse the operations and inspect a saved sample. To measure your machine or chat with an agent, launch <code>simdlab ui</code> locally.</p>
+      <p>Browse operations, inspect the saved sample, and copy its evidence into your AI assistant. To measure your machine or connect in-app chat, launch <code>simdlab ui</code> locally.</p>
       <button class="secondary" type="button" data-public-tab="results">View sample results</button>
       <a href="download.html">Set up the local app →</a>
     </section>
@@ -150,7 +150,8 @@
           <p id="medians" class="medians"></p>
           <ul id="caveats" class="notices" hidden></ul>
           <div class="host-data"><strong>Measuring host</strong><span id="host"></span></div>
-          <button class="secondary agent-trigger local-only" type="button" id="agent-results">Ask an agent about these results</button>
+          <button class="primary agent-trigger" type="button" id="agent-results">Interpret results with AI</button>
+          <p class="meta">Recommended: measure first, then copy the selected results into your existing assistant. Review its explanation against the evidence.</p>
           <div class="repeat-area">
             <div class="section-head">
               <h4>Individual repeats</h4>
@@ -178,11 +179,13 @@
       <h2 id="agent-title">Ask an agent</h2>
       <button class="quiet" id="agent-close" type="button">Close</button>
     </header>
-    <p id="agent-description">Ask about SIMD, find an operation for your workload, or work through a result.</p>
+    <p id="agent-description">Measure with the lab, then use an AI assistant to interpret the evidence and suggest the next comparison.</p>
     <aside class="agent-notice" aria-labelledby="agent-guidance-title">
       <strong id="agent-guidance-title">Choose your AI assistant</strong>
+      <p>Recommended: copy the question and selected evidence into an assistant you already use. GitHub Copilot is one option. You can also save the context as Markdown.</p>
       <p id="agent-local-notice">Local Ollama chat is experimental. The models tested so far made mistakes when choosing operations and preparing comparisons. We do not yet recommend a local model for browser chat.</p>
       <a href="/wiki/34-AI-setup-and-model-recommendations" target="_blank" rel="noopener">AI setup, testing, and model recommendations ↗</a>
+      <a href="/wiki/35-Interpret-results-with-your-assistant" target="_blank" rel="noopener">Copy to Copilot or another assistant ↗</a>
     </aside>
     <p class="meta" id="agent-selection"></p>
     <div id="agent-transcript" class="chat-transcript" role="log" aria-label="Conversation" tabindex="0" hidden></div>
@@ -217,6 +220,7 @@
       </details>
       <div class="run-controls">
         <button class="primary" id="agent-send" type="submit">Copy question and context</button>
+        <button class="secondary" id="agent-save" type="button">Save AI context</button>
         <button class="secondary" id="agent-stop" type="button" hidden>Stop</button>
         <button class="secondary" id="agent-reset" type="button" hidden>New chat</button>
       </div>

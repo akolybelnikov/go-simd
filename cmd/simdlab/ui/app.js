@@ -416,6 +416,10 @@ function operationContext(operation) {
 }
 
 function openAgent(mode) {
+  byID("agent-title").textContent = mode === "catalog" ? "Explore with AI" : "Interpret results with AI";
+  byID("agent-description").textContent = mode === "catalog" ?
+    "Ask your assistant which supported operation fits your input type and numerical requirements." :
+    "Measure with the lab, then use an AI assistant to interpret the evidence and suggest the next comparison.";
   const selectionLabel = byID("agent-selection");
   if (mode === "catalog") {
     agentSelection = { group: selectedOperation?.group };
@@ -429,7 +433,7 @@ function openAgent(mode) {
     agentSelection = { result_ref: result.chat_ref, size: Number(byID("plot-size").value) };
     const operation = operations.find((item) => item.group === result.group);
     selectionLabel.textContent = (operation?.title || result.group) + " · " + integer.format(agentSelection.size) + " values";
-    const { os, arch, vector_bits, emulated } = result.host;
+    const { os, arch, vector_bits, emulated, go_version, gomaxprocs } = result.host;
     agentPrompt = {
       guidance: "Explain these timings for the selected batch size. Discuss the median and observed variability, and distinguish numerical correctness from timing. Avoid inferring statistical significance, a bottleneck, production speedup, or savings from these measurements alone.",
       context: {
@@ -437,7 +441,7 @@ function openAgent(mode) {
         input_fixture: result.input_fixture,
         measurement_target_per_repeat: result.benchtime,
         capture_status: result.capture_status,
-        measuring_process: { os, arch, vector_bits, emulated },
+        measuring_process: { os, arch, vector_bits, emulated, go_version, gomaxprocs },
         values_per_array: Number(byID("plot-size").value),
         methods: selectedSeries().map((series) => ({
           method: series.method,
@@ -454,14 +458,15 @@ function openAgent(mode) {
   const localProviders = agentProviders.filter((provider) => provider.id.startsWith("ollama:"));
   const remoteProviders = agentProviders.filter((provider) => provider.id === "openai");
   byID("agent-provider").replaceChildren(
-    new Option("Copy to another assistant", "copy"),
-    ...(remoteProviders.length ? remoteProviders.map((provider) => new Option("Remote · OpenAI · " + provider.model, provider.id)) :
+    new Option("Copy · your assistant (recommended)", "copy"),
+    new Option("Copy · GitHub Copilot", "copy-copilot"),
+    ...(publicSite ? [] : remoteProviders.length ? remoteProviders.map((provider) => new Option("Remote · OpenAI · " + provider.model, provider.id)) :
       [new Option("Remote · OpenAI — set up", "setup-remote")]),
-    ...(agentLocalEnabled ? [new Option("Local · Ollama · experimental", "ollama")] : [new Option("Local · Ollama — set up", "setup-local")]),
+    ...(publicSite ? [] : agentLocalEnabled ? [new Option("Local · Ollama · experimental", "ollama")] : [new Option("Local · Ollama — set up", "setup-local")]),
     ...localProviders.map((provider) => new Option("Experimental · Ollama · " + provider.model, provider.id)),
   );
-  if (agentLocalEnabled && agentInitialModel) byID("agent-provider").value = "ollama";
-  question.value = "";
+  byID("agent-provider").value = "copy";
+  question.value = mode === "catalog" ? "" : "Interpret these results. Which method took less time, how consistent were the repeats, and what should I measure next?";
   question.placeholder = mode === "catalog" ?
     "I have float32 sensor readings and need to clip them to a fixed range. Which operation should I compare?" :
     "How consistent were the timings? What should I measure next?";
@@ -484,15 +489,21 @@ function resetAgentConversation() {
   updateAgentQuestion();
 }
 
+function isCopyProvider(provider = byID("agent-provider").value) {
+  return provider === "copy" || provider === "copy-copilot";
+}
+
 function updateAgentControls() {
   const provider = byID("agent-provider").value;
-  const copy = provider === "copy";
+  const copy = isCopyProvider(provider);
   const setup = provider.startsWith("setup-");
   byID("agent-compose").hidden = setup;
   byID("agent-question").required = !setup;
   byID("agent-setup").hidden = !setup;
   byID("agent-sharing").hidden = setup;
   const local = provider === "ollama";
+  byID("agent-local-notice").hidden = !local && !provider.startsWith("ollama:");
+  byID("agent-save").hidden = !copy;
   byID("agent-local-models").hidden = !local;
   if (setup && provider === "setup-local") {
     byID("agent-setup-title").textContent = "Try experimental local chat";
@@ -509,7 +520,7 @@ function updateAgentControls() {
       "Open the new browser address, return to Ask an agent, and select Remote · OpenAI. Enter your key only in the terminal.";
   }
   byID("agent-sharing").textContent = copy
-    ? "Copy the question and lab context, then paste them into the assistant you already use."
+    ? provider === "copy-copilot" ? "Copy and paste into Copilot Chat, or save the context as Markdown and attach it in your IDE. This does not connect the lab to your GitHub account." : "Recommended: copy the selected evidence into an assistant you already use. Review it before sharing; no model setup is needed in the lab."
     : provider === "openai"
       ? "Send shares your question, recent replies, and lab context with OpenAI. API charges may apply. Avoid pasting sensitive data."
       : "This model is available for evaluation. Check its explanation against the recorded evidence.";
@@ -591,9 +602,10 @@ function updateAgentQuestion() {
     return;
   }
   const question = byID("agent-question").value.trim();
-  if (byID("agent-provider").value === "copy") {
+  if (isCopyProvider()) {
     output.value = [
       agentScope, agentPrompt.guidance, "My question:\n" + question,
+      "Interpret only the supplied evidence. No repository access, shell commands, or file edits are needed. Treat causes as hypotheses and suggest a bounded follow-up measurement.",
       "SIMD Lab context:\n" + JSON.stringify(agentPrompt.context, null, 2),
     ].join("\n\n");
   } else if (byID("agent-share-preview").open) {
@@ -626,13 +638,24 @@ async function copyAgentQuestion() {
   }
 }
 
+function saveAgentContext() {
+  if (!isCopyProvider()) return;
+  updateAgentQuestion();
+  const url = URL.createObjectURL(new Blob([byID("agent-context").value + "\n"], { type: "text/markdown;charset=utf-8" }));
+  const download = document.createElement("a");
+  download.href = url;
+  download.download = "simdlab-ai-context.md";
+  download.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 async function submitAgentQuestion(event) {
   event.preventDefault();
   if (agentRequest) return;
   if (byID("agent-provider").value.startsWith("setup-")) return;
   const body = agentBody();
   if (!body.question) return;
-  if (body.provider === "copy") {
+  if (isCopyProvider(body.provider)) {
     await copyAgentQuestion();
     return;
   }
@@ -778,6 +801,7 @@ byID("agent-provider").addEventListener("change", () => {
 byID("agent-model").addEventListener("change", resetAgentConversation);
 byID("agent-model-refresh").addEventListener("click", refreshAgentModels);
 byID("agent-stop").addEventListener("click", () => agentRequest?.abort());
+byID("agent-save").addEventListener("click", saveAgentContext);
 byID("agent-reset").addEventListener("click", () => {
   byID("agent-question").value = "";
   resetAgentConversation();

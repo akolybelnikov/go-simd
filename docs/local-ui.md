@@ -49,6 +49,13 @@ recipe, validated plan and measuring code.
 
 ## Ask an agent
 
+For interpreting results, the recommended path is **measure first, then copy
+the evidence into your existing assistant**. Choose **Interpret results with AI**
+in Results. The default copy option and **Copy · GitHub Copilot** prepare a
+reviewable prompt; **Save AI context** downloads Markdown for an IDE/chat
+attachment. In-app OpenAI/Ollama connections remain optional.
+See [the interpretation guide](wiki/35-Interpret-results-with-your-assistant.md).
+
 Both chat buttons explain the current local-model status and link to
 [AI setup and model recommendations](wiki/34-AI-setup-and-model-recommendations.md).
 No local browser-chat model is currently recommended.
@@ -62,7 +69,7 @@ For example, ask which operation fits clipping float32 sensor readings to a
 fixed range.
 
 In **Results**, select a batch size if the capture has several, then use
-**Ask an agent about these results**. Ask what the repeats suggest or what
+**Interpret results with AI**. Ask what the repeats suggest or what
 comparison would help answer a follow-up question. The lab shows recorded
 evidence and caveats alongside the model’s explanation. Treat explanations
 about cache, bandwidth, and similar bottlenecks as hypotheses to test.

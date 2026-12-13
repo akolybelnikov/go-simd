@@ -33,6 +33,7 @@ var wikiPage = template.Must(template.New("wiki").Parse(`<!doctype html>
       <a href="/wiki/{{.Guide}}">Measurement guide</a>
       <a href="/wiki/06-Understanding-results">Understanding results</a>
       <a href="/wiki/34-AI-setup-and-model-recommendations">AI setup</a>
+      <a href="/wiki/35-Interpret-results-with-your-assistant">Interpret with your assistant</a>
     </nav>
     <article class="card">{{.Body}}</article>
   </main>

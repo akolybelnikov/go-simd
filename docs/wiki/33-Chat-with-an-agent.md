@@ -1,5 +1,10 @@
 # Chat with an agent
 
+For interpreting a measurement, start with the recommended
+[copy-to-your-assistant workflow](35-Interpret-results-with-your-assistant).
+Measure first, select the result/batch, then copy or save its evidence for
+Copilot or another assistant you already use. In-app chat is optional.
+
 Start with [AI setup and model recommendations](34-AI-setup-and-model-recommendations) for local-model testing, installation, and API configuration. No local browser-chat model is currently recommended.
 
 Use chat to learn about SIMD, find an operation for your workload, or discuss
@@ -8,14 +13,14 @@ a saved result. Start with one of these questions.
 | Where to open chat | A question to try |
 | --- | --- |
 | **Explore → Ask an agent about your use case** | “I have float32 sensor readings and want to clip them between two bounds. Which operation should I compare?” |
-| **Results → Ask an agent about these results** | “Were these repeats consistent? What comparison would help me understand the difference?” |
+| **Results → Interpret results with AI** | “Were these repeats consistent? What comparison would help me understand the difference?” |
 
 In Results, choose the batch size first if the capture contains several.
 The answer uses the context for that selected batch.
 
 ## Choose how to ask
 
-The panel opens on **Copy to another assistant**. Write your question,
+The panel opens on **Copy · your assistant (recommended)**. Review or edit your question,
 review what will be copied, and paste it into the assistant you already
 use. Preparing the context works offline. **Remote · OpenAI** is an
 optional connection.

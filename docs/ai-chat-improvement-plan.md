@@ -1,5 +1,31 @@
 # Plan: explain AI choices and make chat model selection explicit
 
+## December iteration: interpretation and portable evidence
+
+The recommended path is now measure locally, then copy/save selected evidence
+for an assistant the user already has. Current source and the public sample
+offer **Interpret results with AI**, recommended copy defaults, **Copy · GitHub
+Copilot**, and a Markdown context download. Provider chat remains optional;
+launching with a local model no longer changes the default copy choice.
+See [the user guide](wiki/35-Interpret-results-with-your-assistant.md).
+
+This iteration exercised Copilot Auto with 18 live interpretation replies
+(six cases × three repeats), plus three focused follow-up replies after making
+the follow-up request explicit. Transport completion is separate from semantic
+review. Auto selected two underlying models, so the results do not qualify a
+fixed model or certify the app's OpenAI/Ollama adapter.
+[Findings and reproduction](ai-tests/2026-12-13/README.md).
+
+A separate [browser WASM feasibility experiment](../examples/browserwasm/README.md)
+compiled and ran the existing addition kernels inside a worker with 128-bit
+SIMD and no emulation. It uses a distinct harness; full browser execution is
+not part of the production UI or the `v0.1.0` binaries.
+
+The original design below is historical. Its delivered guidance/model-selector
+steps are not unfinished work. Remaining work includes larger-model/local
+qualification, a separately scoped Copilot adapter if selected, and production
+browser measurement gates.
+
 Status: guidance and configuration implemented, 22 November 2026. Based on the [model evaluation findings](evaluations/2026-11-22/README.md). The design below records the intended behavior; this status table distinguishes delivered work from future evaluation.
 
 | Work | Status |

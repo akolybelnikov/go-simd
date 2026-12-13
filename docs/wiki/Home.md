@@ -59,6 +59,7 @@ Follow the [first experiment walkthrough](02-First-experiment) or see the
 | Run a comparison and interpret the outcome | [Your first addition comparison](02-First-experiment) |
 | Find terminal commands and options | [Command reference](03-Command-registry) |
 | Choose local or remote AI and understand model testing | [AI setup and model recommendations](34-AI-setup-and-model-recommendations) |
+| Interpret selected results with Copilot or your existing assistant | [Copy/save the evidence](35-Interpret-results-with-your-assistant) |
 | Set up a model and ask follow-up questions in the browser | [Chat with an agent](33-Chat-with-an-agent) |
 | Understand the methods and why their timings differ | [Operation guide](04-Operation-guide) |
 | See what each benchmark times and where the operation is used | [How the operation benchmarks work](32-Operation-measurement-guide) |
