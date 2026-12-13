@@ -5,6 +5,15 @@ product roadmap phases; M0 is the architecture behavior-freeze milestone.
 
 ## Unreleased
 
+- Add an experimental browser-local addition runner to Pages: seven sizes up
+  to 4,194,304 values, scalar and both SIMD strategies, calibrated five-repeat
+  measurements, cancellation/restart, size plot and copy/AI/Markdown/JSON exports.
+- Explain array lengths in bytes and setup versus data movement costs. Label
+  the old sum capture as a tiny saved example; increase current source UI
+  presets to 1,048,576 values while retaining the CLI starter contract.
+- Add direct Copy results and a selectable report to native/source and public
+  sample Results, alongside the AI context handoff and existing report download.
+
 - Make AI interpretation the primary Results handoff. Default to copying even
   when a local model is configured; add an explicit Copilot copy option and a
   Markdown context download. Enable evidence handoff on the public sample.

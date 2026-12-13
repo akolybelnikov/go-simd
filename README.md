@@ -7,8 +7,10 @@ to get started.
 ## Open the local browser UI
 
 [Open the public UI preview](https://akolybelnikov.github.io/go-simd/) to browse
-operations and inspect sample results. Run the app locally to measure your
-machine. The preview deploys from this repository through
+operations and inspect sample results. The [experimental browser runner](https://akolybelnikov.github.io/go-simd/browser/)
+measures addition locally in a WebAssembly worker, from tiny arrays to 4,194,304
+values, with copy/Markdown/JSON exports. Use the native app for the full catalog.
+The site deploys from this repository through
 [GitHub Pages](docs/github-pages.md).
 
 ```text
@@ -64,6 +66,12 @@ the session. Enter **quit** to leave.
 You can also ask **Can I compare ways of summing an array?** to see the
 methods and input sizes available on your machine. See the [CLI reference](docs/cli.md)
 for Ollama setup, exact flags, and reopening saved evidence.
+
+Current source UI builds default to 1,048,576 values (4 MiB per float32 input),
+with a full-vector addition starter. Tiny inputs emphasize overhead; larger
+inputs can amortize it, while data movement may limit gains. Larger does not
+guarantee faster SIMD. The native CLI starter and released v0.1.0 retain their
+1,024-value default. [Browser execution and size guide](examples/browserwasm/README.md)
 
 The lab covers 23 operations and 58 implementations. See the [operation catalogue](#operation-catalogue),
 and [experiment recipes](docs/wiki/07-Experiment-recipes.md).

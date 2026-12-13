@@ -7,8 +7,13 @@ capture, view individual repeats, and download the rendered Markdown report.
 
 The public catalog describes the implemented operations. It does not detect
 the visitor's CPU or report the build runner as the visitor's host. The sample
-shows its recorded measuring host. Benchmark execution, other saved captures,
-and agent chat require the local Go app. The static website does not connect
+shows its recorded measuring host. Full-catalog native benchmarks, other native
+saved captures and agent chat require the local Go app. The separate [experimental addition runner](https://akolybelnikov.github.io/go-simd/browser/)
+downloads Go WebAssembly and measures in a local browser worker. It supports
+seven small-to-large sizes, copy/AI handoff and Markdown/JSON downloads;
+it is not the full native catalog or a compatible native capture backend.
+See [execution, sizes and limits](../examples/browserwasm/README.md).
+The static website does not connect
 to a loopback companion or request provider credentials.
 
 ## Deploy from the repository
@@ -25,8 +30,10 @@ once for this repository. The deploy job requires `pages: write` and
 
 The build launches a temporary native app, exports its catalog, and passes the
 committed sample through the existing capture reader, analysis, and report
-renderer. It never calls the benchmark run endpoint or a model. Only the
-generated `dist/site` directory is uploaded. Local planning files and provider
+renderer. It never calls the benchmark run endpoint or a model. The browser
+runner's assets are built alongside it; visitor measurements begin only after
+the visitor chooses Run, and no results are uploaded. Only the generated
+`dist/site` directory is uploaded. Local planning files and provider
 configuration are excluded. Relative asset paths support the `/go-simd/` base.
 
 ## Preview locally
@@ -40,6 +47,8 @@ Windows PowerShell:
 $env:GOEXPERIMENT = 'simd'
 go build -trimpath -o bin/simdlab.exe ./cmd/simdlab
 python scripts/build-site.py --binary bin/simdlab.exe --output dist/site
+python scripts/build-browser-wasm.py --output dist/site/browser
+node --test examples/browserwasm/report.test.mjs
 node scripts/check-site.mjs dist/site
 python -m http.server 8080 --directory dist
 ```

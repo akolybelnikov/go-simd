@@ -24,17 +24,18 @@
         <p>Measure ordinary and vectorized Go operations on generated arrays. Open a local browser panel to run a comparison, inspect the repeats, and keep the report.</p>
         <div class="links">
           <a class="primary" href="#downloads">Get SIMD Lab <span aria-hidden="true">↓</span></a>
+          <a class="quiet" href="browser/">Try the browser size sweep →</a>
           <a class="quiet" href="https://github.com/akolybelnikov/go-simd/wiki/02-First-experiment">Read the quick start</a>
         </div>
       </div>
       <figure class="sample" id="sample">
         <figcaption>Sample report <span>SUM · 64 VALUES</span></figcaption>
-        <h2>The ordinary sum had a 40% lower median in this run.</h2>
+        <h2>A small-array example, not a general SIMD ranking.</h2>
         <dl>
           <div><dt>Ordinary sum</dt><dd>100 ns</dd></div>
           <div><dt>Vectorized sum · one accumulator</dt><dd>166.7 ns</dd></div>
         </dl>
-        <p>Two fixed-iteration repeats per method. The methods add values in different orders, which can change the rounded result.</p>
+        <p>Scalar had a 40% lower median in this saved 64-value run. Two fixed-iteration repeats per method. The methods add values in different orders, which can change the rounded result. Use the browser size sweep to compare larger arrays on your own machine.</p>
         <a href="https://github.com/akolybelnikov/go-simd/blob/main/cmd/simdlab/testdata/sum-cancellation.measurements.json">View the recorded measurements</a>
       </figure>
     </div>

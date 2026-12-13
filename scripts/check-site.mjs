@@ -35,7 +35,7 @@ assert.match(html, /data-mode="public"/);
 assert.match(html, /Public UI preview/);
 assert.match(html, /Content-Security-Policy/);
 assert.match(html, /not this browser's machine/);
-for (const file of ["index.html", "download.html"]) {
+for (const file of ["index.html", "download.html", "browser/index.html"]) {
   for (const [, target] of read(file).matchAll(/(?:href|src)="([^"]+)"/g)) {
     assert(!target.startsWith("/"), `${file}: root-relative link breaks project hosting: ${target}`);
     const url = new URL(target, `https://example.test/go-simd/${file}`);
@@ -45,4 +45,7 @@ for (const file of ["index.html", "download.html"]) {
   }
 }
 new Script(read("app.js"));
+new Script(read("browser/worker.js"));
+for (const asset of ["app.js", "report.mjs", "style.css", "wasm_exec.js", "GO-LICENSE.txt"]) assert(existsSync(resolve(root, "browser", asset)));
+assert.deepEqual([...readFileSync(resolve(root, "browser/simdlab.wasm")).subarray(0, 4)], [0, 97, 115, 109]);
 console.log("Public export verified: 23 operations, 58 methods, sample evidence, relative links and JavaScript syntax.");

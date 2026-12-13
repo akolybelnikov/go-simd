@@ -29,8 +29,21 @@ The **Wiki** link in the header opens the full bundled wiki. Both work offline.
 choose **Run locally**. When the comparison finishes, **Results** shows the
 difference in median timing and the individual repeats. **Save report**
 downloads Markdown with medians, observed ranges, and a row per repeat.
+Current source builds also offer **Copy results** and a selectable report with
+manual copy fallback; these controls are available on the public saved sample.
 Repeats are collected in one benchmark run. Check numerical correctness and
 generated instructions separately from these timings.
+
+In current source builds, Explore starts at 1,048,576 values and the UI addition
+starter compares full vectors with a scalar tail at that size. At float32 this
+is 4 MiB per input, or 12 MiB for addition's two inputs and output. Released
+v0.1.0 and the CLI starter retain 1,024 values. Tiny inputs can favor scalar
+because of setup/remainder overhead; larger arrays can amortize it. Very large
+arrays may become limited by data movement. These are size examples, not
+measured cache boundaries, and a SIMD win is never guaranteed.
+The [browser-only addition runner](https://akolybelnikov.github.io/go-simd/browser/)
+provides a seven-size sweep and copy/Markdown/JSON exports without installation.
+Its measurements use a separate harness from native captures.
 
 The worker keeps the report and the original measurement capture in
 `artifacts/experiments/` relative to your working directory. Use
@@ -38,7 +51,7 @@ The worker keeps the report and the original measurement capture in
 
 For automation, scripts and SSH, use `simdlab run addition` and the
 [CLI reference](cli.md). The browser and terminal use the same addition
-recipe, validated plan and measuring code.
+validated plan and measuring code; their starter presets differ as described above.
 
 ## Open a saved run
 

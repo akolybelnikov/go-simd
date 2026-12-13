@@ -1,15 +1,71 @@
 <!doctype html>
 <html lang="en">
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SIMD Lab · Browser WASM experiment</title>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SIMD Lab · Small to large in your browser</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
 <body>
-<h1>Browser-local WebAssembly experiment</h1>
-<p>Experimental addition only. The worker runs on this browser's machine. Its timing harness differs from native simdlab; keep results separate.</p>
-<label>Values per input array <input id="size" type="number" min="1" max="65536" value="1024"></label>
-<button id="run" disabled>Run browser comparison</button>
-<p id="status" role="status">Loading the Go WebAssembly worker…</p>
-<pre id="result"></pre>
-<script src="app.js"></script>
+<header><a href="../">SIMD Lab</a><span>Experimental browser runner · addition</span></header>
+<main>
+  <section class="intro">
+    <h1>When does SIMD help?</h1>
+    <p>Compare a few values with millions on your own machine. Every number below comes from a run you start in this browser.</p>
+  </section>
+  <section class="card" aria-labelledby="setup-title">
+    <h2 id="setup-title">Run small to large</h2>
+    <p>The same <code>out[i] = a[i] + b[i]</code> operation, using an ordinary loop, partial vectors, and full vectors with a scalar tail.</p>
+    <div class="presets" aria-label="Array-size presets">
+      <button type="button" data-size="16">16 · tiny</button>
+      <button type="button" data-size="1024">1,024 · small</button>
+      <button type="button" data-size="262144">262,144 · 1 MiB/input</button>
+      <button type="button" data-size="1048576">1,048,576 · 4 MiB/input</button>
+      <button type="button" data-size="4194304">4,194,304 · 16 MiB/input</button>
+    </div>
+    <label for="size">Values per input array</label>
+    <input id="size" type="number" min="1" max="4194304" step="1" value="1048576" required aria-describedby="size-hint">
+    <p id="size-hint" class="meta"></p>
+    <div class="controls">
+      <button id="sweep" class="primary" disabled>Run small → large sweep</button>
+      <button id="run" disabled>Run this size</button>
+      <button id="cancel" hidden>Stop</button>
+      <button id="restart" hidden>Reload engine</button>
+    </div>
+    <p id="status" role="status">Downloading the Go WebAssembly module…</p>
+    <p class="meta">Five repeats per method after warmup and calibration, targeting 50 ms per repeat. A sweep tests 7 sizes, up to 48 MiB across the two inputs and output. Keep this tab visible; hiding it stops the run.</p>
+  </section>
+  <section class="card" aria-labelledby="results-title">
+    <div class="results-head"><h2 id="results-title">Your results</h2><span id="result-count" class="meta">No measurements yet</span></div>
+    <p id="summary">Run a sweep to see where each SIMD strategy saves time or adds overhead. No winner is preselected.</p>
+    <div class="controls exports">
+      <button id="copy" disabled>Copy results</button>
+      <button id="copy-ai" disabled>Copy for AI interpretation</button>
+      <button id="markdown" disabled>Download Markdown</button>
+      <button id="json" disabled>Download JSON</button>
+    </div>
+    <p id="copy-status" role="status"></p>
+    <details id="copy-review"><summary>Review or manually copy the report</summary><label for="copy-text">Selectable report text</label><textarea id="copy-text" rows="10" readonly></textarea></details>
+    <div id="plot" class="plot" hidden></div>
+    <p class="meta" id="plot-caption" hidden>Median speedup versus scalar. Above 1× means less time; below 1× means more time. Lines connect tested sizes only; they do not prove a crossover between them.</p>
+    <div class="table-scroll"><table><thead><tr><th>Values/input</th><th>Data/input</th><th>Method</th><th>Median/batch</th><th>Range</th><th>Time change</th><th>Speedup</th></tr></thead><tbody id="rows"></tbody></table></div>
+    <details><summary>Individual repeats and runtime facts</summary><label for="raw">Selectable JSON evidence</label><textarea id="raw" rows="12" readonly></textarea></details>
+  </section>
+  <section class="explain" aria-label="Understanding size and execution">
+    <article class="card"><h2>Small versus large data</h2>
+      <p><strong>Small arrays:</strong> setting up a call, checking lengths, handling the last values and using vector loads/stores can cost more than the arithmetic saved. A simple scalar loop may win.</p>
+      <p><strong>Larger arrays:</strong> more work can amortize those fixed costs and let vector instructions process several values at once. The full-vector strategy helps distinguish partial-load overhead from SIMD itself.</p>
+      <p><strong>Very large arrays:</strong> addition reads two arrays and writes one. Data movement can become a limiting factor, so more values do not guarantee more speedup. Timing alone does not establish a cache or bandwidth bottleneck.</p>
+      <p>“Small” and “large” are example sizes here, not measured cache boundaries. Data type, operation, machine and runtime all change the breakpoints.</p>
+    </article>
+    <article class="card"><h2>How this runs in your browser</h2>
+      <ol><li>The site serves a compiled Go <code>.wasm</code> file and its matching JavaScript runtime.</li><li>A Web Worker loads it and creates generated arrays in browser memory.</li><li>The Go code checks outputs, warms/calibrates the methods, and times kernel calls inside the worker. Allocation and the JavaScript message round-trip are outside those timings.</li><li>The worker returns observations to this page. Copy/download happens locally; measurements are not uploaded.</li></ol>
+      <p>SIMD uses multiple values per vector instruction. It does not mean using multiple CPU cores. Browser WASM timings also differ from native Go; these exports have their own harness identity.</p>
+      <p id="engine" class="meta">Go runtime loading…</p>
+    </article>
+  </section>
+</main>
+<footer>Experimental addition runner. Compare all outcomes; larger inputs do not guarantee a SIMD win.</footer>
 </body>
 </html>

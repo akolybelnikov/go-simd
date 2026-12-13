@@ -28,7 +28,8 @@
 
     <section class="card public-only public-intro" aria-label="Public preview">
       <strong>Public UI preview</strong>
-      <p>Browse operations, inspect the saved sample, and copy its evidence into your AI assistant. To measure your machine or connect in-app chat, launch <code>simdlab ui</code> locally.</p>
+      <p>Browse operations, inspect the saved sample, and copy its evidence into your AI assistant. Try the experimental browser runner for addition, or launch <code>simdlab ui</code> locally for the full catalog and optional in-app chat.</p>
+      <a href="browser/">Measure small → large arrays in your browser →</a>
       <button class="secondary" type="button" data-public-tab="results">View sample results</button>
       <a href="download.html">Set up the local app →</a>
     </section>
@@ -67,6 +68,7 @@
             </label>
           </div>
           <p id="catalog-size-explanation" class="meta">SIMD works in groups of values; group size depends on the operation, data type, and vector width. Leftover values use the selected method's remainder handling. Preview the comparison for partial-vector, scalar-tail, or padding details.</p>
+          <p class="meta">Size matters: tiny arrays can spend more time on call/setup and remainder handling than arithmetic. Millions of values can amortize those costs, while data movement may limit gains. For float32, 1,024 values = 4 KiB per input; 1,048,576 = 4 MiB. Addition uses two inputs plus an output (12 MiB at that larger size). These are example sizes, not cache boundaries; SIMD is not guaranteed to win.</p>
           <button class="primary local-only" type="submit" id="catalog-submit">Preview comparison <span aria-hidden="true">→</span></button>
           <button class="primary public-only" type="button" data-public-tab="compare">Run comparisons locally <span aria-hidden="true">→</span></button>
         </form>
@@ -82,6 +84,7 @@
     <section class="workspace compare-workspace" id="panel-compare" role="tabpanel" aria-labelledby="tab-compare" tabindex="0" hidden>
         <section class="card setup public-only" aria-labelledby="local-setup-title">
           <h2 id="local-setup-title">Run on your machine</h2>
+          <p><a href="browser/">Try addition in your browser: seven sizes up to 4,194,304 values →</a>. Experimental, runs locally, no installation.</p>
           <p>Launch the Go app from a terminal:</p>
           <pre><code>simdlab ui</code></pre>
           <p>Its private browser window lets you select an operation, preview the methods and array size, and choose Run locally. Keep the terminal running while you measure.</p>
@@ -112,7 +115,7 @@
           <p>Pick an example to preview its settings above. Choose <strong>Run locally</strong> when you’re ready to measure.</p>
           <div class="comparison-examples">
             <button type="button" class="secondary" data-group="sum" data-method="simd-striped" data-size="1024">Compare ways to sum an array</button>
-            <button type="button" class="secondary" data-group="addition" data-method="simd-partial" data-size="8192">Compare addition at 8,192 values</button>
+            <button type="button" class="secondary" data-group="addition" data-method="simd-scalar-tail" data-size="1048576">Compare addition at 1,048,576 values</button>
           </div>
           <p>Use <strong>Explore</strong> to choose another operation, method, or batch size.</p>
           <p id="examples-status" class="status" role="status"></p>
@@ -121,9 +124,10 @@
 
     <section class="workspace" id="panel-results" role="tabpanel" aria-labelledby="tab-results" tabindex="0" hidden>
       <section class="card options public-only" aria-labelledby="sample-title">
-        <h2 id="sample-title">Saved sample · Sum</h2>
+        <h2 id="sample-title">Saved small-array sample · Sum</h2>
         <p id="public-sample-status" class="status" role="status"></p>
         <p>64 float32 values, two fixed-iteration repeats per method. These are recorded sample timings, measured on the host shown in the report.</p>
+        <p>This tiny saved example is not a general ranking of scalar and SIMD. <a href="browser/">Run a small → large addition sweep on your machine</a> to see how size changes the comparison.</p>
         <p>The methods add values in different orders, which can change the rounded result.</p>
         <p><a href="sample.measurements.json" download>Download the sample capture</a></p>
         <p>Launch <code>simdlab ui</code> to open your own saved captures.</p>
@@ -138,6 +142,7 @@
       <section class="card results" aria-labelledby="results-title" aria-busy="false" id="results">
         <header class="section-head result-head">
           <h2 id="results-title">Results</h2>
+          <button type="button" id="copy-report" class="secondary" disabled>Copy results</button>
           <button type="button" id="report" class="secondary" disabled>Save report</button>
         </header>
         <div class="empty" id="empty">
@@ -170,6 +175,8 @@
             </details>
           </div>
           <p class="artifact meta" id="artifact"></p>
+          <p id="report-copy-status" class="status" role="status"></p>
+          <details id="report-review"><summary>Review or manually copy the report</summary><label for="report-text">Selectable report text</label><textarea id="report-text" rows="10" readonly></textarea></details>
         </div>
       </section>
     </section>

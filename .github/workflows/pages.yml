@@ -8,6 +8,8 @@ on:
       - "internal/**"
       - "docs/wiki/**"
       - "site/**"
+      - "examples/browserwasm/**"
+      - "scripts/build-browser-wasm.py"
       - "scripts/build-site.py"
       - "scripts/check-site.mjs"
       - "go.mod"
@@ -19,6 +21,8 @@ on:
       - "internal/**"
       - "docs/wiki/**"
       - "site/**"
+      - "examples/browserwasm/**"
+      - "scripts/build-browser-wasm.py"
       - "scripts/build-site.py"
       - "scripts/check-site.mjs"
       - "go.mod"
@@ -54,6 +58,8 @@ jobs:
       - run: go test ./cmd/simdlab -run '^TestLocalUI' -count=1
       - run: go build -trimpath -o bin/simdlab ./cmd/simdlab
       - run: python scripts/build-site.py --binary bin/simdlab --output dist/site
+      - run: python scripts/build-browser-wasm.py --output dist/site/browser
+      - run: node --test examples/browserwasm/report.test.mjs
       - run: node scripts/check-site.mjs dist/site
       - uses: actions/upload-pages-artifact@v4
         with:

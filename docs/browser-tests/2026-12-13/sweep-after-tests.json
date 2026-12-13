@@ -1,0 +1,964 @@
+{
+  "schema": "go-simd.browser-experiment/v2",
+  "results": [
+    {
+      "backend": "browser-wasm-calibrated/v2",
+      "operation": "addition",
+      "size": 16,
+      "bytes_per_input": 64,
+      "active_array_bytes": 192,
+      "logical_work_bytes_per_call": 192,
+      "target_ms_per_repeat": 50,
+      "repeats_per_method": 5,
+      "go_version": "go1.27.3-X:simd",
+      "platform": "js/wasm",
+      "vector_bits": 128,
+      "float32_lanes": 4,
+      "simd_emulated": false,
+      "correctness": "Exact output bits checked for all three methods on this generated fixture before timing.",
+      "lowest_median_method": "Scalar",
+      "series": [
+        {
+          "method": "Scalar",
+          "label": "Ordinary loop",
+          "repeats": [
+            {
+              "iterations": 4194304,
+              "duration_ns": 93799936,
+              "ns_per_batch": 22.3636474609375
+            },
+            {
+              "iterations": 4194304,
+              "duration_ns": 101699840,
+              "ns_per_batch": 24.24713134765625
+            },
+            {
+              "iterations": 4194304,
+              "duration_ns": 120600064,
+              "ns_per_batch": 28.7532958984375
+            },
+            {
+              "iterations": 4194304,
+              "duration_ns": 95099904,
+              "ns_per_batch": 22.673583984375
+            },
+            {
+              "iterations": 4194304,
+              "duration_ns": 109499904,
+              "ns_per_batch": 26.1068115234375
+            }
+          ],
+          "median_ns": 24.24713134765625,
+          "min_ns": 22.3636474609375,
+          "max_ns": 28.7532958984375,
+          "time_change_percent": 0,
+          "speedup_vs_scalar": 1
+        },
+        {
+          "method": "SIMDPartial",
+          "label": "SIMD · partial-vector loads/stores",
+          "repeats": [
+            {
+              "iterations": 4194304,
+              "duration_ns": 120399872,
+              "ns_per_batch": 28.70556640625
+            },
+            {
+              "iterations": 4194304,
+              "duration_ns": 120199936,
+              "ns_per_batch": 28.65789794921875
+            },
+            {
+              "iterations": 4194304,
+              "duration_ns": 119200000,
+              "ns_per_batch": 28.41949462890625
+            },
+            {
+              "iterations": 4194304,
+              "duration_ns": 121000192,
+              "ns_per_batch": 28.84869384765625
+            },
+            {
+              "iterations": 4194304,
+              "duration_ns": 118899968,
+              "ns_per_batch": 28.34796142578125
+            }
+          ],
+          "median_ns": 28.65789794921875,
+          "min_ns": 28.34796142578125,
+          "max_ns": 28.84869384765625,
+          "time_change_percent": 18.19088014297761,
+          "speedup_vs_scalar": 0.8460889696313981
+        },
+        {
+          "method": "SIMDTail",
+          "label": "SIMD · full vectors + scalar tail",
+          "repeats": [
+            {
+              "iterations": 4194304,
+              "duration_ns": 155600128,
+              "ns_per_batch": 37.09796142578125
+            },
+            {
+              "iterations": 4194304,
+              "duration_ns": 158200320,
+              "ns_per_batch": 37.7178955078125
+            },
+            {
+              "iterations": 4194304,
+              "duration_ns": 157600256,
+              "ns_per_batch": 37.5748291015625
+            },
+            {
+              "iterations": 4194304,
+              "duration_ns": 156300032,
+              "ns_per_batch": 37.26483154296875
+            },
+            {
+              "iterations": 4194304,
+              "duration_ns": 159900160,
+              "ns_per_batch": 38.1231689453125
+            }
+          ],
+          "median_ns": 37.5748291015625,
+          "min_ns": 37.09796142578125,
+          "max_ns": 38.1231689453125,
+          "time_change_percent": 54.96608057593798,
+          "speedup_vs_scalar": 0.6453025050923775
+        }
+      ],
+      "caveats": [
+        "This browser-only harness is separate from native lab captures and the earlier fixed-iteration WASM prototype.",
+        "Warmup/calibration are excluded; timed calls include Go dispatch and kernel validation. Repeated arrays may benefit from caches.",
+        "Logical work bytes are two input reads plus an output write, not a measured DRAM-traffic count.",
+        "Browser scheduling, coarse timers, JIT, background work and thermal state can change timings. Five repeats do not establish significance.",
+        "A zero elapsed duration means below timer precision, not free work. A zero median has no speedup or lowest-median ranking.",
+        "SIMD processes multiple values per vector; these methods are serial and do not demonstrate multiple CPU cores."
+      ],
+      "recorded_at": "2026-12-13T19:35:48.061Z",
+      "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36"
+    },
+    {
+      "backend": "browser-wasm-calibrated/v2",
+      "operation": "addition",
+      "size": 64,
+      "bytes_per_input": 256,
+      "active_array_bytes": 768,
+      "logical_work_bytes_per_call": 768,
+      "target_ms_per_repeat": 50,
+      "repeats_per_method": 5,
+      "go_version": "go1.27.3-X:simd",
+      "platform": "js/wasm",
+      "vector_bits": 128,
+      "float32_lanes": 4,
+      "simd_emulated": false,
+      "correctness": "Exact output bits checked for all three methods on this generated fixture before timing.",
+      "lowest_median_method": "SIMDPartial",
+      "series": [
+        {
+          "method": "Scalar",
+          "label": "Ordinary loop",
+          "repeats": [
+            {
+              "iterations": 1048576,
+              "duration_ns": 112200192,
+              "ns_per_batch": 107.00244140625
+            },
+            {
+              "iterations": 1048576,
+              "duration_ns": 63500032,
+              "ns_per_batch": 60.558349609375
+            },
+            {
+              "iterations": 1048576,
+              "duration_ns": 63200256,
+              "ns_per_batch": 60.2724609375
+            },
+            {
+              "iterations": 1048576,
+              "duration_ns": 93400064,
+              "ns_per_batch": 89.0732421875
+            },
+            {
+              "iterations": 1048576,
+              "duration_ns": 82599936,
+              "ns_per_batch": 78.7734375
+            }
+          ],
+          "median_ns": 78.7734375,
+          "min_ns": 60.2724609375,
+          "max_ns": 107.00244140625,
+          "time_change_percent": 0,
+          "speedup_vs_scalar": 1
+        },
+        {
+          "method": "SIMDPartial",
+          "label": "SIMD · partial-vector loads/stores",
+          "repeats": [
+            {
+              "iterations": 1048576,
+              "duration_ns": 79899904,
+              "ns_per_batch": 76.198486328125
+            },
+            {
+              "iterations": 1048576,
+              "duration_ns": 78799872,
+              "ns_per_batch": 75.1494140625
+            },
+            {
+              "iterations": 1048576,
+              "duration_ns": 80900096,
+              "ns_per_batch": 77.15234375
+            },
+            {
+              "iterations": 1048576,
+              "duration_ns": 81399808,
+              "ns_per_batch": 77.62890625
+            },
+            {
+              "iterations": 1048576,
+              "duration_ns": 79200000,
+              "ns_per_batch": 75.531005859375
+            }
+          ],
+          "median_ns": 76.198486328125,
+          "min_ns": 75.1494140625,
+          "max_ns": 77.62890625,
+          "time_change_percent": -3.2688064068233658,
+          "speedup_vs_scalar": 1.0337926814029714
+        },
+        {
+          "method": "SIMDTail",
+          "label": "SIMD · full vectors + scalar tail",
+          "repeats": [
+            {
+              "iterations": 1048576,
+              "duration_ns": 84900096,
+              "ns_per_batch": 80.967041015625
+            },
+            {
+              "iterations": 1048576,
+              "duration_ns": 84599808,
+              "ns_per_batch": 80.6806640625
+            },
+            {
+              "iterations": 1048576,
+              "duration_ns": 84000000,
+              "ns_per_batch": 80.108642578125
+            },
+            {
+              "iterations": 1048576,
+              "duration_ns": 84600064,
+              "ns_per_batch": 80.680908203125
+            },
+            {
+              "iterations": 1048576,
+              "duration_ns": 84199936,
+              "ns_per_batch": 80.29931640625
+            }
+          ],
+          "median_ns": 80.6806640625,
+          "min_ns": 80.108642578125,
+          "max_ns": 80.967041015625,
+          "time_change_percent": 2.4211544183278786,
+          "speedup_vs_scalar": 0.9763607974145757
+        }
+      ],
+      "caveats": [
+        "This browser-only harness is separate from native lab captures and the earlier fixed-iteration WASM prototype.",
+        "Warmup/calibration are excluded; timed calls include Go dispatch and kernel validation. Repeated arrays may benefit from caches.",
+        "Logical work bytes are two input reads plus an output write, not a measured DRAM-traffic count.",
+        "Browser scheduling, coarse timers, JIT, background work and thermal state can change timings. Five repeats do not establish significance.",
+        "A zero elapsed duration means below timer precision, not free work. A zero median has no speedup or lowest-median ranking.",
+        "SIMD processes multiple values per vector; these methods are serial and do not demonstrate multiple CPU cores."
+      ],
+      "recorded_at": "2026-12-13T19:35:49.651Z",
+      "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36"
+    },
+    {
+      "backend": "browser-wasm-calibrated/v2",
+      "operation": "addition",
+      "size": 1024,
+      "bytes_per_input": 4096,
+      "active_array_bytes": 12288,
+      "logical_work_bytes_per_call": 12288,
+      "target_ms_per_repeat": 50,
+      "repeats_per_method": 5,
+      "go_version": "go1.27.3-X:simd",
+      "platform": "js/wasm",
+      "vector_bits": 128,
+      "float32_lanes": 4,
+      "simd_emulated": false,
+      "correctness": "Exact output bits checked for all three methods on this generated fixture before timing.",
+      "lowest_median_method": "SIMDTail",
+      "series": [
+        {
+          "method": "Scalar",
+          "label": "Ordinary loop",
+          "repeats": [
+            {
+              "iterations": 65536,
+              "duration_ns": 104999936,
+              "ns_per_batch": 1602.171875
+            },
+            {
+              "iterations": 65536,
+              "duration_ns": 104000000,
+              "ns_per_batch": 1586.9140625
+            },
+            {
+              "iterations": 65536,
+              "duration_ns": 89100032,
+              "ns_per_batch": 1359.55859375
+            },
+            {
+              "iterations": 65536,
+              "duration_ns": 58500096,
+              "ns_per_batch": 892.640625
+            },
+            {
+              "iterations": 65536,
+              "duration_ns": 81799936,
+              "ns_per_batch": 1248.16796875
+            }
+          ],
+          "median_ns": 1359.55859375,
+          "min_ns": 892.640625,
+          "max_ns": 1602.171875,
+          "time_change_percent": 0,
+          "speedup_vs_scalar": 1
+        },
+        {
+          "method": "SIMDPartial",
+          "label": "SIMD · partial-vector loads/stores",
+          "repeats": [
+            {
+              "iterations": 65536,
+              "duration_ns": 64000000,
+              "ns_per_batch": 976.5625
+            },
+            {
+              "iterations": 65536,
+              "duration_ns": 68099840,
+              "ns_per_batch": 1039.12109375
+            },
+            {
+              "iterations": 65536,
+              "duration_ns": 62599936,
+              "ns_per_batch": 955.19921875
+            },
+            {
+              "iterations": 65536,
+              "duration_ns": 63099904,
+              "ns_per_batch": 962.828125
+            },
+            {
+              "iterations": 65536,
+              "duration_ns": 62500096,
+              "ns_per_batch": 953.67578125
+            }
+          ],
+          "median_ns": 962.828125,
+          "min_ns": 953.67578125,
+          "max_ns": 1039.12109375,
+          "time_change_percent": -29.180829025964883,
+          "speedup_vs_scalar": 1.412047029421788
+        },
+        {
+          "method": "SIMDTail",
+          "label": "SIMD · full vectors + scalar tail",
+          "repeats": [
+            {
+              "iterations": 65536,
+              "duration_ns": 62500096,
+              "ns_per_batch": 953.67578125
+            },
+            {
+              "iterations": 65536,
+              "duration_ns": 63500032,
+              "ns_per_batch": 968.93359375
+            },
+            {
+              "iterations": 65536,
+              "duration_ns": 62400000,
+              "ns_per_batch": 952.1484375
+            },
+            {
+              "iterations": 65536,
+              "duration_ns": 62499840,
+              "ns_per_batch": 953.671875
+            },
+            {
+              "iterations": 65536,
+              "duration_ns": 62900224,
+              "ns_per_batch": 959.78125
+            }
+          ],
+          "median_ns": 953.67578125,
+          "min_ns": 952.1484375,
+          "max_ns": 968.93359375,
+          "time_change_percent": -29.854013969377696,
+          "speedup_vs_scalar": 1.425598322280977
+        }
+      ],
+      "caveats": [
+        "This browser-only harness is separate from native lab captures and the earlier fixed-iteration WASM prototype.",
+        "Warmup/calibration are excluded; timed calls include Go dispatch and kernel validation. Repeated arrays may benefit from caches.",
+        "Logical work bytes are two input reads plus an output write, not a measured DRAM-traffic count.",
+        "Browser scheduling, coarse timers, JIT, background work and thermal state can change timings. Five repeats do not establish significance.",
+        "A zero elapsed duration means below timer precision, not free work. A zero median has no speedup or lowest-median ranking.",
+        "SIMD processes multiple values per vector; these methods are serial and do not demonstrate multiple CPU cores."
+      ],
+      "recorded_at": "2026-12-13T19:35:50.988Z",
+      "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36"
+    },
+    {
+      "backend": "browser-wasm-calibrated/v2",
+      "operation": "addition",
+      "size": 16384,
+      "bytes_per_input": 65536,
+      "active_array_bytes": 196608,
+      "logical_work_bytes_per_call": 196608,
+      "target_ms_per_repeat": 50,
+      "repeats_per_method": 5,
+      "go_version": "go1.27.3-X:simd",
+      "platform": "js/wasm",
+      "vector_bits": 128,
+      "float32_lanes": 4,
+      "simd_emulated": false,
+      "correctness": "Exact output bits checked for all three methods on this generated fixture before timing.",
+      "lowest_median_method": "SIMDTail",
+      "series": [
+        {
+          "method": "Scalar",
+          "label": "Ordinary loop",
+          "repeats": [
+            {
+              "iterations": 4096,
+              "duration_ns": 105400064,
+              "ns_per_batch": 25732.4375
+            },
+            {
+              "iterations": 4096,
+              "duration_ns": 105400064,
+              "ns_per_batch": 25732.4375
+            },
+            {
+              "iterations": 4096,
+              "duration_ns": 78599936,
+              "ns_per_batch": 19189.4375
+            },
+            {
+              "iterations": 4096,
+              "duration_ns": 95000064,
+              "ns_per_batch": 23193.375
+            },
+            {
+              "iterations": 4096,
+              "duration_ns": 70400000,
+              "ns_per_batch": 17187.5
+            }
+          ],
+          "median_ns": 23193.375,
+          "min_ns": 17187.5,
+          "max_ns": 25732.4375,
+          "time_change_percent": 0,
+          "speedup_vs_scalar": 1
+        },
+        {
+          "method": "SIMDPartial",
+          "label": "SIMD · partial-vector loads/stores",
+          "repeats": [
+            {
+              "iterations": 4096,
+              "duration_ns": 62600192,
+              "ns_per_batch": 15283.25
+            },
+            {
+              "iterations": 4096,
+              "duration_ns": 61799936,
+              "ns_per_batch": 15087.875
+            },
+            {
+              "iterations": 4096,
+              "duration_ns": 61900032,
+              "ns_per_batch": 15112.3125
+            },
+            {
+              "iterations": 4096,
+              "duration_ns": 63299840,
+              "ns_per_batch": 15454.0625
+            },
+            {
+              "iterations": 4096,
+              "duration_ns": 63499776,
+              "ns_per_batch": 15502.875
+            }
+          ],
+          "median_ns": 15283.25,
+          "min_ns": 15087.875,
+          "max_ns": 15502.875,
+          "time_change_percent": -34.10510544498159,
+          "speedup_vs_scalar": 1.517568252825806
+        },
+        {
+          "method": "SIMDTail",
+          "label": "SIMD · full vectors + scalar tail",
+          "repeats": [
+            {
+              "iterations": 4096,
+              "duration_ns": 60800000,
+              "ns_per_batch": 14843.75
+            },
+            {
+              "iterations": 4096,
+              "duration_ns": 60900096,
+              "ns_per_batch": 14868.1875
+            },
+            {
+              "iterations": 4096,
+              "duration_ns": 60999936,
+              "ns_per_batch": 14892.5625
+            },
+            {
+              "iterations": 4096,
+              "duration_ns": 62900224,
+              "ns_per_batch": 15356.5
+            },
+            {
+              "iterations": 4096,
+              "duration_ns": 61100032,
+              "ns_per_batch": 14917
+            }
+          ],
+          "median_ns": 14892.5625,
+          "min_ns": 14843.75,
+          "max_ns": 15356.5,
+          "time_change_percent": -35.78958431017478,
+          "speedup_vs_scalar": 1.557379732332834
+        }
+      ],
+      "caveats": [
+        "This browser-only harness is separate from native lab captures and the earlier fixed-iteration WASM prototype.",
+        "Warmup/calibration are excluded; timed calls include Go dispatch and kernel validation. Repeated arrays may benefit from caches.",
+        "Logical work bytes are two input reads plus an output write, not a measured DRAM-traffic count.",
+        "Browser scheduling, coarse timers, JIT, background work and thermal state can change timings. Five repeats do not establish significance.",
+        "A zero elapsed duration means below timer precision, not free work. A zero median has no speedup or lowest-median ranking.",
+        "SIMD processes multiple values per vector; these methods are serial and do not demonstrate multiple CPU cores."
+      ],
+      "recorded_at": "2026-12-13T19:35:52.341Z",
+      "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36"
+    },
+    {
+      "backend": "browser-wasm-calibrated/v2",
+      "operation": "addition",
+      "size": 262144,
+      "bytes_per_input": 1048576,
+      "active_array_bytes": 3145728,
+      "logical_work_bytes_per_call": 3145728,
+      "target_ms_per_repeat": 50,
+      "repeats_per_method": 5,
+      "go_version": "go1.27.3-X:simd",
+      "platform": "js/wasm",
+      "vector_bits": 128,
+      "float32_lanes": 4,
+      "simd_emulated": false,
+      "correctness": "Exact output bits checked for all three methods on this generated fixture before timing.",
+      "lowest_median_method": "SIMDTail",
+      "series": [
+        {
+          "method": "Scalar",
+          "label": "Ordinary loop",
+          "repeats": [
+            {
+              "iterations": 256,
+              "duration_ns": 68100096,
+              "ns_per_batch": 266016
+            },
+            {
+              "iterations": 256,
+              "duration_ns": 76000000,
+              "ns_per_batch": 296875
+            },
+            {
+              "iterations": 256,
+              "duration_ns": 53299968,
+              "ns_per_batch": 208203
+            },
+            {
+              "iterations": 256,
+              "duration_ns": 90099968,
+              "ns_per_batch": 351953
+            },
+            {
+              "iterations": 256,
+              "duration_ns": 103700224,
+              "ns_per_batch": 405079
+            }
+          ],
+          "median_ns": 296875,
+          "min_ns": 208203,
+          "max_ns": 405079,
+          "time_change_percent": 0,
+          "speedup_vs_scalar": 1
+        },
+        {
+          "method": "SIMDPartial",
+          "label": "SIMD · partial-vector loads/stores",
+          "repeats": [
+            {
+              "iterations": 256,
+              "duration_ns": 62200064,
+              "ns_per_batch": 242969
+            },
+            {
+              "iterations": 256,
+              "duration_ns": 62499840,
+              "ns_per_batch": 244140
+            },
+            {
+              "iterations": 256,
+              "duration_ns": 62500096,
+              "ns_per_batch": 244141
+            },
+            {
+              "iterations": 256,
+              "duration_ns": 61999872,
+              "ns_per_batch": 242187
+            },
+            {
+              "iterations": 256,
+              "duration_ns": 63799808,
+              "ns_per_batch": 249218
+            }
+          ],
+          "median_ns": 244140,
+          "min_ns": 242187,
+          "max_ns": 249218,
+          "time_change_percent": -17.76336842105263,
+          "speedup_vs_scalar": 1.2160031129679691
+        },
+        {
+          "method": "SIMDTail",
+          "label": "SIMD · full vectors + scalar tail",
+          "repeats": [
+            {
+              "iterations": 256,
+              "duration_ns": 62800128,
+              "ns_per_batch": 245313
+            },
+            {
+              "iterations": 256,
+              "duration_ns": 61700096,
+              "ns_per_batch": 241016
+            },
+            {
+              "iterations": 256,
+              "duration_ns": 61199872,
+              "ns_per_batch": 239062
+            },
+            {
+              "iterations": 256,
+              "duration_ns": 63300096,
+              "ns_per_batch": 247266
+            },
+            {
+              "iterations": 256,
+              "duration_ns": 61999872,
+              "ns_per_batch": 242187
+            }
+          ],
+          "median_ns": 242187,
+          "min_ns": 239062,
+          "max_ns": 247266,
+          "time_change_percent": -18.42122105263158,
+          "speedup_vs_scalar": 1.2258089823153184
+        }
+      ],
+      "caveats": [
+        "This browser-only harness is separate from native lab captures and the earlier fixed-iteration WASM prototype.",
+        "Warmup/calibration are excluded; timed calls include Go dispatch and kernel validation. Repeated arrays may benefit from caches.",
+        "Logical work bytes are two input reads plus an output write, not a measured DRAM-traffic count.",
+        "Browser scheduling, coarse timers, JIT, background work and thermal state can change timings. Five repeats do not establish significance.",
+        "A zero elapsed duration means below timer precision, not free work. A zero median has no speedup or lowest-median ranking.",
+        "SIMD processes multiple values per vector; these methods are serial and do not demonstrate multiple CPU cores."
+      ],
+      "recorded_at": "2026-12-13T19:35:53.653Z",
+      "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36"
+    },
+    {
+      "backend": "browser-wasm-calibrated/v2",
+      "operation": "addition",
+      "size": 1048576,
+      "bytes_per_input": 4194304,
+      "active_array_bytes": 12582912,
+      "logical_work_bytes_per_call": 12582912,
+      "target_ms_per_repeat": 50,
+      "repeats_per_method": 5,
+      "go_version": "go1.27.3-X:simd",
+      "platform": "js/wasm",
+      "vector_bits": 128,
+      "float32_lanes": 4,
+      "simd_emulated": false,
+      "correctness": "Exact output bits checked for all three methods on this generated fixture before timing.",
+      "lowest_median_method": "SIMDTail",
+      "series": [
+        {
+          "method": "Scalar",
+          "label": "Ordinary loop",
+          "repeats": [
+            {
+              "iterations": 64,
+              "duration_ns": 104199936,
+              "ns_per_batch": 1628124
+            },
+            {
+              "iterations": 64,
+              "duration_ns": 102800128,
+              "ns_per_batch": 1606252
+            },
+            {
+              "iterations": 64,
+              "duration_ns": 90399744,
+              "ns_per_batch": 1412496
+            },
+            {
+              "iterations": 64,
+              "duration_ns": 100000000,
+              "ns_per_batch": 1562500
+            },
+            {
+              "iterations": 64,
+              "duration_ns": 104000000,
+              "ns_per_batch": 1625000
+            }
+          ],
+          "median_ns": 1606252,
+          "min_ns": 1412496,
+          "max_ns": 1628124,
+          "time_change_percent": 0,
+          "speedup_vs_scalar": 1
+        },
+        {
+          "method": "SIMDPartial",
+          "label": "SIMD · partial-vector loads/stores",
+          "repeats": [
+            {
+              "iterations": 64,
+              "duration_ns": 64000000,
+              "ns_per_batch": 1000000
+            },
+            {
+              "iterations": 64,
+              "duration_ns": 64800000,
+              "ns_per_batch": 1012500
+            },
+            {
+              "iterations": 64,
+              "duration_ns": 63600128,
+              "ns_per_batch": 993752
+            },
+            {
+              "iterations": 64,
+              "duration_ns": 63399936,
+              "ns_per_batch": 990624
+            },
+            {
+              "iterations": 64,
+              "duration_ns": 63699968,
+              "ns_per_batch": 995312
+            }
+          ],
+          "median_ns": 995312,
+          "min_ns": 990624,
+          "max_ns": 1012500,
+          "time_change_percent": -38.03512773836235,
+          "speedup_vs_scalar": 1.6138175768000387
+        },
+        {
+          "method": "SIMDTail",
+          "label": "SIMD · full vectors + scalar tail",
+          "repeats": [
+            {
+              "iterations": 64,
+              "duration_ns": 61699840,
+              "ns_per_batch": 964060
+            },
+            {
+              "iterations": 64,
+              "duration_ns": 62000128,
+              "ns_per_batch": 968752
+            },
+            {
+              "iterations": 64,
+              "duration_ns": 63800064,
+              "ns_per_batch": 996876
+            },
+            {
+              "iterations": 64,
+              "duration_ns": 61799936,
+              "ns_per_batch": 965624
+            },
+            {
+              "iterations": 64,
+              "duration_ns": 62800128,
+              "ns_per_batch": 981252
+            }
+          ],
+          "median_ns": 968752,
+          "min_ns": 964060,
+          "max_ns": 996876,
+          "time_change_percent": -39.68866653551248,
+          "speedup_vs_scalar": 1.6580631575470295
+        }
+      ],
+      "caveats": [
+        "This browser-only harness is separate from native lab captures and the earlier fixed-iteration WASM prototype.",
+        "Warmup/calibration are excluded; timed calls include Go dispatch and kernel validation. Repeated arrays may benefit from caches.",
+        "Logical work bytes are two input reads plus an output write, not a measured DRAM-traffic count.",
+        "Browser scheduling, coarse timers, JIT, background work and thermal state can change timings. Five repeats do not establish significance.",
+        "A zero elapsed duration means below timer precision, not free work. A zero median has no speedup or lowest-median ranking.",
+        "SIMD processes multiple values per vector; these methods are serial and do not demonstrate multiple CPU cores."
+      ],
+      "recorded_at": "2026-12-13T19:35:55.120Z",
+      "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36"
+    },
+    {
+      "backend": "browser-wasm-calibrated/v2",
+      "operation": "addition",
+      "size": 4194304,
+      "bytes_per_input": 16777216,
+      "active_array_bytes": 50331648,
+      "logical_work_bytes_per_call": 50331648,
+      "target_ms_per_repeat": 50,
+      "repeats_per_method": 5,
+      "go_version": "go1.27.3-X:simd",
+      "platform": "js/wasm",
+      "vector_bits": 128,
+      "float32_lanes": 4,
+      "simd_emulated": false,
+      "correctness": "Exact output bits checked for all three methods on this generated fixture before timing.",
+      "lowest_median_method": "SIMDTail",
+      "series": [
+        {
+          "method": "Scalar",
+          "label": "Ordinary loop",
+          "repeats": [
+            {
+              "iterations": 16,
+              "duration_ns": 66000128,
+              "ns_per_batch": 4125008
+            },
+            {
+              "iterations": 16,
+              "duration_ns": 70400000,
+              "ns_per_batch": 4400000
+            },
+            {
+              "iterations": 16,
+              "duration_ns": 86500096,
+              "ns_per_batch": 5406256
+            },
+            {
+              "iterations": 16,
+              "duration_ns": 63199744,
+              "ns_per_batch": 3949984
+            },
+            {
+              "iterations": 16,
+              "duration_ns": 91500032,
+              "ns_per_batch": 5718752
+            }
+          ],
+          "median_ns": 4400000,
+          "min_ns": 3949984,
+          "max_ns": 5718752,
+          "time_change_percent": 0,
+          "speedup_vs_scalar": 1
+        },
+        {
+          "method": "SIMDPartial",
+          "label": "SIMD · partial-vector loads/stores",
+          "repeats": [
+            {
+              "iterations": 16,
+              "duration_ns": 74299648,
+              "ns_per_batch": 4643728
+            },
+            {
+              "iterations": 16,
+              "duration_ns": 71600128,
+              "ns_per_batch": 4475008
+            },
+            {
+              "iterations": 16,
+              "duration_ns": 68100096,
+              "ns_per_batch": 4256256
+            },
+            {
+              "iterations": 16,
+              "duration_ns": 65200128,
+              "ns_per_batch": 4075008
+            },
+            {
+              "iterations": 16,
+              "duration_ns": 65999872,
+              "ns_per_batch": 4124992
+            }
+          ],
+          "median_ns": 4256256,
+          "min_ns": 4075008,
+          "max_ns": 4643728,
+          "time_change_percent": -3.266909090909091,
+          "speedup_vs_scalar": 1.0337724046673884
+        },
+        {
+          "method": "SIMDTail",
+          "label": "SIMD · full vectors + scalar tail",
+          "repeats": [
+            {
+              "iterations": 16,
+              "duration_ns": 64500224,
+              "ns_per_batch": 4031264
+            },
+            {
+              "iterations": 16,
+              "duration_ns": 63899648,
+              "ns_per_batch": 3993728
+            },
+            {
+              "iterations": 16,
+              "duration_ns": 63300096,
+              "ns_per_batch": 3956256
+            },
+            {
+              "iterations": 16,
+              "duration_ns": 63500032,
+              "ns_per_batch": 3968752
+            },
+            {
+              "iterations": 16,
+              "duration_ns": 64999936,
+              "ns_per_batch": 4062496
+            }
+          ],
+          "median_ns": 3993728,
+          "min_ns": 3956256,
+          "max_ns": 4062496,
+          "time_change_percent": -9.233454545454546,
+          "speedup_vs_scalar": 1.1017275087336944
+        }
+      ],
+      "caveats": [
+        "This browser-only harness is separate from native lab captures and the earlier fixed-iteration WASM prototype.",
+        "Warmup/calibration are excluded; timed calls include Go dispatch and kernel validation. Repeated arrays may benefit from caches.",
+        "Logical work bytes are two input reads plus an output write, not a measured DRAM-traffic count.",
+        "Browser scheduling, coarse timers, JIT, background work and thermal state can change timings. Five repeats do not establish significance.",
+        "A zero elapsed duration means below timer precision, not free work. A zero median has no speedup or lowest-median ranking.",
+        "SIMD processes multiple values per vector; these methods are serial and do not demonstrate multiple CPU cores."
+      ],
+      "recorded_at": "2026-12-13T19:35:56.557Z",
+      "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36"
+    }
+  ]
+}

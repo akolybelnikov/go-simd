@@ -152,10 +152,18 @@ function chooseOperation(operation) {
   byID("catalog-method").value = defaultMethod?.id || "";
   const size = byID("catalog-size");
   size.max = operation.max_size;
-  size.value = 1024;
-  byID("catalog-size-hint").textContent = "Any whole number from 1 to " + integer.format(operation.max_size) + ".";
+  size.value = Math.min(1048576, operation.max_size);
+  updateSizeHint();
   status("", false, "catalog-preview-status");
   updateControls();
+}
+
+function updateSizeHint() {
+  if (!selectedOperation) return;
+  const size = Number(byID("catalog-size").value);
+  const bytes = size * selectedOperation.inputs[0].element_bytes;
+  byID("catalog-size-hint").textContent = "1 to " + integer.format(selectedOperation.max_size) + " values. " +
+    (Number.isInteger(size) && size > 0 ? integer.format(bytes) + " bytes per input array." : "Choose a whole number.");
 }
 
 async function previewOperation(event) {
@@ -237,7 +245,7 @@ async function useStarter() {
   updateControls();
   status("Preparing addition…");
   try {
-    setPlan(await api("/api/starter"));
+    setPlan(await api("/api/preview", JSON.stringify({ group: "addition", method: "simd-scalar-tail", size: 1048576 })));
     status("");
   } catch (error) {
     status(error.message, true);
@@ -316,6 +324,9 @@ function showResult(result, activate = true) {
   byID("artifact").textContent = result.report_path ? "Saved locally at " + result.report_path : "";
   currentReport = result.report;
   byID("report").disabled = !currentReport;
+  byID("copy-report").disabled = !currentReport;
+  byID("report-text").value = currentReport;
+  byID("report-copy-status").textContent = "";
   byID("empty").hidden = true;
   byID("result-body").hidden = false;
   showRepeats();
@@ -392,6 +403,18 @@ function drawRepeats() {
       ctx.stroke();
     });
   });
+}
+
+async function copyReport() {
+  try {
+    await navigator.clipboard.writeText(currentReport);
+    status("Copied. Paste the report into your document or assistant.", false, "report-copy-status");
+  } catch {
+    byID("report-review").open = true;
+    byID("report-text").focus();
+    byID("report-text").select();
+    status("Clipboard unavailable. The report is selected; press Ctrl+C or Command+C.", false, "report-copy-status");
+  }
 }
 
 function saveReport() {
@@ -764,6 +787,7 @@ function editAgentDraft(draft) {
   renderOperations();
   byID("catalog-method").value = draft.method;
   byID("catalog-size").value = draft.size;
+  updateSizeHint();
   byID("catalog-repeats").value = draft.repeats;
   selectTab("explore");
   byID("catalog-size").focus();
@@ -773,9 +797,11 @@ byID("starter").addEventListener("click", useStarter);
 byID("run").addEventListener("click", runComparison);
 byID("cancel").addEventListener("click", () => activeRun?.abort());
 byID("report").addEventListener("click", saveReport);
+byID("copy-report").addEventListener("click", copyReport);
 byID("capture").addEventListener("change", openCapture);
 byID("operation-search").addEventListener("input", renderOperations);
 byID("explore-preview").addEventListener("submit", previewOperation);
+byID("catalog-size").addEventListener("input", updateSizeHint);
 for (const example of examples) {
   example.addEventListener("click", () => {
     const { group, method, size } = example.dataset;
