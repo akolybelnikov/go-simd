@@ -1,0 +1,75 @@
+name: Deploy public UI to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "cmd/simdlab/**"
+      - "internal/**"
+      - "docs/wiki/**"
+      - "site/**"
+      - "scripts/build-site.py"
+      - "scripts/check-site.mjs"
+      - "go.mod"
+      - "go.sum"
+      - ".github/workflows/pages.yml"
+  pull_request:
+    paths:
+      - "cmd/simdlab/**"
+      - "internal/**"
+      - "docs/wiki/**"
+      - "site/**"
+      - "scripts/build-site.py"
+      - "scripts/check-site.mjs"
+      - "go.mod"
+      - "go.sum"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      GOEXPERIMENT: simd
+      CGO_ENABLED: "0"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: go test ./cmd/simdlab -run '^TestLocalUI' -count=1
+      - run: go build -trimpath -o bin/simdlab ./cmd/simdlab
+      - run: python scripts/build-site.py --binary bin/simdlab --output dist/site
+      - run: node scripts/check-site.mjs dist/site
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist/site
+
+  deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/configure-pages@v5
+      - uses: actions/deploy-pages@v4
+        id: deployment

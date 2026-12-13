@@ -1,0 +1,48 @@
+// Check the public export's data, isolation, and project-subpath URLs.
+import assert from "node:assert/strict";
+import { readFileSync, existsSync } from "node:fs";
+import { resolve, dirname } from "node:path";
+import { Script } from "node:vm";
+
+const root = resolve(process.argv[2] || "dist/site");
+const read = (file) => readFileSync(resolve(root, file), "utf8");
+const catalog = JSON.parse(read("catalog.json"));
+const result = JSON.parse(read("sample.json"));
+const capture = JSON.parse(read("sample.measurements.json"));
+assert.equal(catalog.operations.length, 23);
+assert.equal(catalog.operations.reduce((total, operation) => total + operation.strategies.length, 0), 58);
+assert.deepEqual(Object.keys(catalog).sort(), ["default_repeats", "max_repeats", "operations"]);
+assert(catalog.operations.every((operation) => operation.guide_url.startsWith("https://github.com/akolybelnikov/go-simd/wiki/")));
+assert.equal(result.group, "sum");
+assert.match(result.timing, /40% lower median/);
+assert.equal(result.series.length, 2);
+for (const series of result.series) {
+  assert.equal(series.size, 64);
+  assert.equal(series.repeats.length, 2);
+}
+assert.equal(result.series.flatMap((series) => series.repeats).length, capture.run.Observations.length);
+assert.deepEqual(
+  result.series.flatMap((series) => series.repeats.map((repeat) => [series.size, repeat.number, repeat.ns])).sort(),
+  capture.run.Observations.map((observation) =>
+    [observation.Key.Case.Elements, observation.Repetition, observation.NanosecondsPerOp]).sort(),
+);
+assert(result.caveats.some((caveat) => caveat.includes("rounded result")));
+assert.match(result.report, /Individual repeat timings/);
+for (const key of ["chat_ref", "evidence", "report_path"]) assert(!(key in result));
+assert(existsSync(resolve(root, ".nojekyll")));
+const html = read("index.html");
+assert.match(html, /data-mode="public"/);
+assert.match(html, /Public UI preview/);
+assert.match(html, /Content-Security-Policy/);
+assert.match(html, /not this browser's machine/);
+for (const file of ["index.html", "download.html"]) {
+  for (const [, target] of read(file).matchAll(/(?:href|src)="([^"]+)"/g)) {
+    assert(!target.startsWith("/"), `${file}: root-relative link breaks project hosting: ${target}`);
+    const url = new URL(target, `https://example.test/go-simd/${file}`);
+    if (url.origin !== "https://example.test" || target.startsWith("#")) continue;
+    assert(url.pathname.startsWith("/go-simd/"));
+    assert(existsSync(resolve(root, dirname(file), target.split(/[?#]/)[0])), `${file}: missing ${target}`);
+  }
+}
+new Script(read("app.js"));
+console.log("Public export verified: 23 operations, 58 methods, sample evidence, relative links and JavaScript syntax.");

@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light">
   <title>SIMD Lab · Local comparisons</title>
-  <link rel="stylesheet" href="/style.css">
-  <script src="/app.js" defer></script>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
 </head>
 <body>
   <header class="top">
@@ -14,7 +14,9 @@
       <div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span> SIMD Lab</div>
       <div class="top-actions">
         <a href="/wiki/" target="_blank" rel="noopener">Wiki</a>
-        <span class="local"><span aria-hidden="true"></span> Local workspace</span>
+        <a class="public-only" href="download.html">Get the local app</a>
+        <a class="public-only" href="https://github.com/akolybelnikov/go-simd">GitHub</a>
+        <span class="local local-only"><span aria-hidden="true"></span> Local workspace</span>
       </div>
     </div>
   </header>
@@ -24,7 +26,14 @@
       <p>Explore the available operations, compare two methods, and inspect the individual timings.</p>
     </section>
 
-    <div class="tabs" role="tablist" aria-label="Local lab">
+    <section class="card public-only public-intro" aria-label="Public preview">
+      <strong>Public UI preview</strong>
+      <p>Browse the operations and inspect a saved sample. To measure your machine or chat with an agent, launch <code>simdlab ui</code> locally.</p>
+      <button class="secondary" type="button" data-public-tab="results">View sample results</button>
+      <a href="download.html">Set up the local app →</a>
+    </section>
+
+    <div class="tabs" role="tablist" aria-label="SIMD lab">
       <button type="button" role="tab" id="tab-explore" aria-controls="panel-explore" aria-selected="true">Explore</button>
       <button type="button" role="tab" id="tab-compare" aria-controls="panel-compare" aria-selected="false" tabindex="-1">Compare</button>
       <button type="button" role="tab" id="tab-results" aria-controls="panel-results" aria-selected="false" tabindex="-1">Results</button>
@@ -36,7 +45,7 @@
         <label for="operation-search">Search operations</label>
         <input type="search" id="operation-search" placeholder="Try addition, sum, or copy" disabled>
         <p id="catalog-status" class="status" role="status">Loading operations…</p>
-        <button class="secondary agent-trigger" type="button" id="agent-catalog" disabled>Ask an agent about your use case</button>
+        <button class="secondary agent-trigger local-only" type="button" id="agent-catalog" disabled>Ask an agent about your use case</button>
         <ul id="operation-list"></ul>
       </section>
       <section class="card setup operation-details" id="catalog-details" aria-labelledby="catalog-operation" hidden>
@@ -48,17 +57,18 @@
         <form id="explore-preview">
           <div class="catalog-fields">
             <label for="catalog-method">Compare with <strong id="catalog-baseline"></strong><select id="catalog-method"></select></label>
-            <label for="catalog-size">Values per input array
+            <label class="local-only" for="catalog-size">Values per input array
               <input id="catalog-size" type="number" min="1" step="1" required aria-describedby="catalog-size-hint catalog-size-explanation">
               <small id="catalog-size-hint" class="meta"></small>
             </label>
-            <label for="catalog-repeats">Repeats per method
+            <label class="local-only" for="catalog-repeats">Repeats per method
               <input id="catalog-repeats" type="number" min="1" step="1" required aria-describedby="catalog-repeats-hint">
               <small id="catalog-repeats-hint" class="meta"></small>
             </label>
           </div>
           <p id="catalog-size-explanation" class="meta">SIMD works in groups of values; group size depends on the operation, data type, and vector width. Leftover values use the selected method's remainder handling. Preview the comparison for partial-vector, scalar-tail, or padding details.</p>
-          <button class="primary" type="submit" id="catalog-submit">Preview comparison <span aria-hidden="true">→</span></button>
+          <button class="primary local-only" type="submit" id="catalog-submit">Preview comparison <span aria-hidden="true">→</span></button>
+          <button class="primary public-only" type="button" data-public-tab="compare">Run comparisons locally <span aria-hidden="true">→</span></button>
         </form>
         <p id="catalog-preview-status" class="status" role="status"></p>
         <details>
@@ -70,7 +80,15 @@
     </section>
 
     <section class="workspace compare-workspace" id="panel-compare" role="tabpanel" aria-labelledby="tab-compare" tabindex="0" hidden>
-        <section class="card setup" aria-labelledby="comparison-title">
+        <section class="card setup public-only" aria-labelledby="local-setup-title">
+          <h2 id="local-setup-title">Run on your machine</h2>
+          <p>Launch the Go app from a terminal:</p>
+          <pre><code>simdlab ui</code></pre>
+          <p>Its private browser window lets you select an operation, preview the methods and array size, and choose Run locally. Keep the terminal running while you measure.</p>
+          <p><a href="download.html">Build and launch instructions →</a></p>
+          <p class="meta">This public website shows saved evidence. Measurements run on the machine that launches simdlab.</p>
+        </section>
+        <section class="card setup local-only" aria-labelledby="comparison-title">
           <header class="section-head">
             <h2 id="comparison-title">Run a comparison</h2>
             <button type="button" class="quiet" id="starter">Use addition starter</button>
@@ -89,7 +107,7 @@
           <p id="status" class="status" role="status"></p>
         </section>
 
-        <section class="card options" aria-labelledby="examples-title">
+        <section class="card options local-only" aria-labelledby="examples-title">
           <h2 id="examples-title">Set up another comparison</h2>
           <p>Pick an example to preview its settings above. Choose <strong>Run locally</strong> when you’re ready to measure.</p>
           <div class="comparison-examples">
@@ -102,7 +120,15 @@
     </section>
 
     <section class="workspace" id="panel-results" role="tabpanel" aria-labelledby="tab-results" tabindex="0" hidden>
-      <section class="card options" aria-labelledby="open-title">
+      <section class="card options public-only" aria-labelledby="sample-title">
+        <h2 id="sample-title">Saved sample · Sum</h2>
+        <p id="public-sample-status" class="status" role="status"></p>
+        <p>64 float32 values, two fixed-iteration repeats per method. These are recorded sample timings, measured on the host shown in the report.</p>
+        <p>The methods add values in different orders, which can change the rounded result.</p>
+        <p><a href="sample.measurements.json" download>Download the sample capture</a></p>
+        <p>Launch <code>simdlab ui</code> to open your own saved captures.</p>
+      </section>
+      <section class="card options local-only" aria-labelledby="open-title">
         <h2 id="open-title">Open a saved run</h2>
         <p>Choose a measurement file from this lab.</p>
         <label for="capture" class="secondary file-label">Choose capture</label>
@@ -124,7 +150,7 @@
           <p id="medians" class="medians"></p>
           <ul id="caveats" class="notices" hidden></ul>
           <div class="host-data"><strong>Measuring host</strong><span id="host"></span></div>
-          <button class="secondary agent-trigger" type="button" id="agent-results">Ask an agent about these results</button>
+          <button class="secondary agent-trigger local-only" type="button" id="agent-results">Ask an agent about these results</button>
           <div class="repeat-area">
             <div class="section-head">
               <h4>Individual repeats</h4>

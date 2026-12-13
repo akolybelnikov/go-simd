@@ -1,0 +1,52 @@
+# GitHub Pages UI
+
+The public UI lives at <https://akolybelnikov.github.io/go-simd/> and is built
+from this repository. It shares the embedded HTML, JavaScript and CSS with
+`simdlab ui`. Browse all 23 operations and 58 methods, inspect the bundled sum
+capture, view individual repeats, and download the rendered Markdown report.
+
+The public catalog describes the implemented operations. It does not detect
+the visitor's CPU or report the build runner as the visitor's host. The sample
+shows its recorded measuring host. Benchmark execution, other saved captures,
+and agent chat require the local Go app. The static website does not connect
+to a loopback companion or request provider credentials.
+
+## Deploy from the repository
+
+The [Pages workflow](../.github/workflows/pages.yml) builds and checks the public
+export on relevant pull requests and pushes. Pushes to `main` deploy it through
+the `github-pages` environment. **Run workflow** can deploy `main` manually.
+Pull requests build an artifact without deploying it.
+
+Enable **Settings → Pages → Build and deployment → Source → GitHub Actions**
+once for this repository. The deploy job requires `pages: write` and
+`id-token: write`; the build job only reads repository contents.
+[GitHub Pages custom workflows](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages)
+
+The build launches a temporary native app, exports its catalog, and passes the
+committed sample through the existing capture reader, analysis, and report
+renderer. It never calls the benchmark run endpoint or a model. Only the
+generated `dist/site` directory is uploaded. Local planning files and provider
+configuration are excluded. Relative asset paths support the `/go-simd/` base.
+
+## Preview locally
+
+Use the Go version in `go.mod` and the SIMD setup from the
+[installation guide](cli.md#install-the-cli-from-source).
+
+Windows PowerShell:
+
+```powershell
+$env:GOEXPERIMENT = 'simd'
+go build -trimpath -o bin/simdlab.exe ./cmd/simdlab
+python scripts/build-site.py --binary bin/simdlab.exe --output dist/site
+node scripts/check-site.mjs dist/site
+python -m http.server 8080 --directory dist
+```
+
+Open <http://localhost:8080/site/>. Serving under `/site/` also checks that
+assets work under a project subpath. On Linux, build `bin/simdlab` with
+`GOEXPERIMENT=simd` and use that path with `--binary`.
+
+The download/setup page links to source installation until the first verified
+release is published. Release packaging and publishing remain a separate step.

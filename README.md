@@ -6,6 +6,11 @@ to get started.
 
 ## Open the local browser UI
 
+[Open the public UI preview](https://akolybelnikov.github.io/go-simd/) to browse
+operations and inspect sample results. Run the app locally to measure your
+machine. The preview deploys from this repository through
+[GitHub Pages](docs/github-pages.md).
+
 ```text
 simdlab ui
 ```

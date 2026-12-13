@@ -167,6 +167,17 @@ footer { padding-block: 17px 25px; color: var(--muted); font-size: .78rem; }
   .top-actions .local { display: none; }
 }
 
+.public-only { display: none; }
+body[data-mode="public"] .public-only { display: block; }
+body[data-mode="public"] .local-only { display: none; }
+body[data-mode="public"] .catalog-fields { grid-template-columns: 1fr; }
+body[data-mode="public"] #catalog-size-explanation { display: none; }
+.public-intro { padding: 18px; margin-bottom: 20px; }
+.public-intro p { margin: 8px 0 14px; }
+.public-intro a { display: inline-block; margin: 8px 12px; }
+.public-only p { margin-block: 12px; }
+.public-only pre { margin-block: 14px; padding: 12px; background: var(--soft); overflow-x: auto; }
+
 .agent-notice { padding: 12px 14px; margin: 12px 0; background: var(--soft); border: 1px solid var(--border); border-radius: 8px; }
 .agent-notice p { margin: 6px 0; font-size: .9rem; }
 .agent-notice a { font-size: .9rem; }

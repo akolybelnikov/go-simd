@@ -2,11 +2,12 @@ const byID = (id) => document.getElementById(id);
 const examples = document.querySelectorAll(".comparison-examples button");
 const tabs = [...document.querySelectorAll('[role="tab"]')];
 const storageKey = "simdlab-session";
-let token = location.hash.slice(1);
+const publicSite = document.body.dataset.mode === "public";
+let token = publicSite ? "" : location.hash.slice(1);
 if (token) {
   sessionStorage.setItem(storageKey, token);
   history.replaceState(null, "", location.pathname);
-} else {
+} else if (!publicSite) {
   token = sessionStorage.getItem(storageKey) || "";
 }
 
@@ -95,7 +96,7 @@ async function loadCatalog() {
     if (catalog.local_model_notice) byID("agent-local-notice").textContent = catalog.local_model_notice;
     byID("agent-catalog").disabled = operations.length === 0;
     const host = catalog.runtime;
-    byID("catalog-host").textContent = host.os + " / " + host.arch +
+    byID("catalog-host").textContent = publicSite ? "Public catalog · run the local app to inspect your machine" : host.os + " / " + host.arch +
       " · " + host.vector_bits + "-bit vectors" + (host.emulated ? " · SIMD emulated" : "");
     selectedOperation = operations.find((operation) => operation.group === "addition");
     byID("operation-search").disabled = false;
@@ -187,6 +188,10 @@ async function previewComparison(choice, statusID) {
 }
 
 async function api(path, body, signal) {
+  if (publicSite) {
+    if (path !== "/api/catalog") throw new Error("Launch simdlab ui to use this action locally.");
+    return publicData("catalog.json");
+  }
   const response = await fetch(path, {
     method: "POST",
     headers: { "X-Simdlab-Session": token, "Content-Type": "application/json" },
@@ -288,9 +293,9 @@ async function openCapture(event) {
   }
 }
 
-function showResult(result) {
+function showResult(result, activate = true) {
   currentResult = result;
-  selectTab("results");
+  if (activate) selectTab("results");
   const [headline, ...detail] = result.timing.trim().split("\n");
   byID("headline").textContent = headline;
   byID("medians").textContent = detail.join("\n");
@@ -314,7 +319,7 @@ function showResult(result) {
   byID("empty").hidden = true;
   byID("result-body").hidden = false;
   showRepeats();
-  byID("headline").focus();
+  if (activate) byID("headline").focus();
 }
 
 function selectedSeries() {
@@ -784,7 +789,25 @@ byID("agent-form").addEventListener("submit", submitAgentQuestion);
 byID("plot-size").addEventListener("change", showRepeats);
 new ResizeObserver(drawRepeats).observe(byID("results"));
 
-if (token) {
+async function publicData(path) {
+  const response = await fetch(path);
+  if (!response.ok) throw new Error("Could not load the public preview. Please reload the page.");
+  return response.json();
+}
+
+if (publicSite) {
+  updateControls();
+  loadCatalog();
+  publicData("sample.json").then((result) => showResult(result, false)).catch((error) => {
+    status(error.message, true, "public-sample-status");
+  });
+  for (const button of document.querySelectorAll("[data-public-tab]")) {
+    button.addEventListener("click", () => {
+      selectTab(button.dataset.publicTab);
+      byID("tab-" + button.dataset.publicTab).focus();
+    });
+  }
+} else if (token) {
   useStarter();
   loadCatalog();
 } else {
