@@ -11,6 +11,9 @@
 coverage.txt
 *.coverprofile
 
+# Python release tooling
+__pycache__/
+
 # Generated benchmark reports
 /artifacts/
 /packages/benches/artifacts/

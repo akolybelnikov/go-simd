@@ -8,6 +8,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   package:
     strategy:
@@ -32,9 +36,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: go test ./cmd/simdlab -run '^TestLocalUI' -count=1
+      - run: python -m unittest discover -s scripts -p 'test_release.py'
+      - run: go test -trimpath ./cmd/simdlab -run '^TestLocalUI' -count=1
       - run: go build -trimpath -o ${{ matrix.binary }} ./cmd/simdlab
-      - run: python scripts/package-simdlab.py ${{ matrix.binary }} ${{ matrix.platform }} dist
+      - run: python scripts/package-simdlab.py package ${{ matrix.binary }} ${{ matrix.platform }} dist
+      - run: python scripts/package-simdlab.py verify dist ${{ matrix.platform }}
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.platform }}
@@ -57,3 +63,32 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
         run: gh release create "$GITHUB_REF_NAME" --draft --verify-tag --generate-notes release/*
+
+  verify-uploaded:
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    needs: draft
+    strategy:
+      matrix:
+        include:
+          - os: windows-latest
+            platform: windows-amd64
+          - os: ubuntu-latest
+            platform: linux-amd64
+    runs-on: ${{ matrix.os }}
+    # Reading an unpublished draft requires write access to repository contents.
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Download the staged release assets
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PLATFORM: ${{ matrix.platform }}
+        run: gh release download "$GITHUB_REF_NAME" --pattern "simdlab-${PLATFORM}.*" --dir downloaded
+      - name: Verify the downloaded archive without Go setup
+        run: python scripts/package-simdlab.py verify downloaded ${{ matrix.platform }}

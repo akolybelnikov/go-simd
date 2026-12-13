@@ -109,8 +109,11 @@ and Linux amd64 archives and checksums. It unpacks each archive and runs the
 starter on its platform with a stripped environment. A manual workflow run
 produces CI artifacts. A version tag stages the packages in a draft
 [GitHub Release](https://github.com/akolybelnikov/go-simd/releases) for review.
+Fresh native jobs then download the staged assets, verify SHA-256 and archive
+contents, and repeat the standalone CLI/UI smoke test before publication.
 Release users extract the archive and run the bundled executable. See the
-[archive quick start](binary-quickstart.txt) for the exact commands.
+[release guide](releases.md) for checksums and launch commands and the
+[archive quick start](binary-quickstart.txt) bundled with each package.
 
 The [public preview](https://akolybelnikov.github.io/go-simd/) reuses the local
 UI to browse the catalog and inspect a saved sum capture, including its repeat

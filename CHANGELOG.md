@@ -5,6 +5,15 @@ product roadmap phases; M0 is the architecture behavior-freeze milestone.
 
 ## Unreleased
 
+### Native release verification — 2026-12-13
+
+- Package runtime/dependency notices with the native Windows/Linux amd64 app.
+  Smoke-test both the CLI and embedded browser workflow without Go or model setup.
+- Download staged GitHub Release assets on fresh native runners, verify their
+  SHA-256 files and exact archive contents, then repeat standalone execution.
+- Document checksum/launch instructions and keep publication after both native
+  download-verification jobs have passed.
+
 ### Legacy zero-duration measurements — 2026-12-13
 
 - Preserve known benchmark observations when Go omits `ns/op` for zero elapsed

@@ -1,5 +1,11 @@
 SIMD Lab
 
+Native Windows amd64 and Linux amd64 packages include this executable,
+quick start, and THIRD_PARTY_NOTICES.txt. Go and Ollama are not required.
+Release, checksums and installation guide:
+https://github.com/akolybelnikov/go-simd/releases
+https://github.com/akolybelnikov/go-simd/blob/main/docs/releases.md
+
 Extract this archive and open a terminal in the extracted folder.
 
 Windows PowerShell:  .\simdlab.exe ui
@@ -13,7 +19,10 @@ artifacts/experiments in the directory where you launched it.
 
 The comparison uses generated arrays and measures the machine running simdlab.
 The executable runs with no Go or Ollama setup. Start with -no-open to print
-the private URL. Stop the app with Ctrl+C.
+the private URL: "simdlab ui -no-open" (use .\simdlab.exe on Windows or
+./simdlab on Linux). Stop the app with Ctrl+C.
 
 For automation or SSH, run the same executable with "run addition".
+Optional agent chat needs separate provider setup and remains experimental.
+This package contains simdlab; build simdbench/simdreport from source if needed.
 Help and documentation: https://github.com/akolybelnikov/go-simd

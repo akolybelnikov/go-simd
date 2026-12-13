@@ -14,7 +14,7 @@ Update this page when shipped scope or delivery priorities change.
 | Local browser UI | Explore/Compare/Results, saved captures, repeat plots/tables, Markdown downloads and bundled wiki | [Local UI guide](local-ui.md), `cmd/simdlab/ui*` |
 | Optional AI assistance | Clipboard handoff, OpenAI/Ollama chat, explicit model configuration and installed Ollama model selection | [Chat implementation and remaining evaluation](ai-chat-improvement-plan.md) |
 | Public UI | Shared interface, full catalog, bundled sample, report downloads and automatic GitHub Pages deployment from `main` | [Live UI](https://akolybelnikov.github.io/go-simd/), [deployment guide](github-pages.md), [first successful deployment](https://github.com/akolybelnikov/go-simd/actions/runs/49112501328) |
-| Release packaging | Windows amd64 and Linux amd64 archives, SHA-256 checksums, unpacked-binary smoke tests and draft-release workflow | [Release workflow](../.github/workflows/release.yml), `scripts/package-simdlab.py` |
+| Release packaging | Windows/Linux amd64 archives, SHA-256 checksums, notices, standalone CLI/UI smoke tests and verification of downloaded draft assets | [Release guide](releases.md), [workflow](../.github/workflows/release.yml), `scripts/package-simdlab.py` |
 | Legacy capture fix | Retain known benchmark rows whose zero elapsed time omits `ns/op`, when both allocation counters are present; preserve iterations and leave exact duration unavailable | `internal/result/legacy.go`, `TestReadLegacyRetainsZeroDuration`; predicate failures include fixture/backend context |
 
 The public website is a static preview. Benchmarks, importing other captures,
