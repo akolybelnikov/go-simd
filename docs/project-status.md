@@ -55,6 +55,10 @@ is deliberately unsupported. Module/startup/memory budgets and versioned
 Chrome/Edge/Firefox CI checks gate deployment. Additional workload controls and
 universal device/performance certification are outside this scope. See the
 [runner guide](../examples/browserwasm/README.md).
+The [completion qualification](browser-tests/2026-12-14/README.md#browser-runner-completion-qualification)
+passed on Chrome 159, Edge 159 and Playwright Firefox 162. Physical OS/tab
+visibility cannot be certified by the active-page automation tools; the CI
+visibility-event contract test is labeled explicitly.
 It is not in the native `v0.1.0` release.
 
 The first binary-release milestone is complete: signed `v0.1.0` points to

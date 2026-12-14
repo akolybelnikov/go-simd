@@ -55,6 +55,55 @@ The development WASM module was approximately 5.5 MB before HTTP compression.
 These are functional smoke checks, not a controlled performance study. Some
 runs overlapped builds/tests, and other system activity was uncontrolled. No
 speedup recommendation, significance, cache threshold or native-performance
-claim is inferred. Chrome/Edge/Firefox and device qualification remain separate
-work. The [runner guide](../../../examples/browserwasm/README.md) explains
+claim is inferred. This initial record covered in-app Chromium; the completion
+checks below extend browser coverage. Universal device qualification is not
+claimed. The [runner guide](../../../examples/browserwasm/README.md) explains
 configuration, memory, execution paths and interpretation limits.
+
+## Browser-runner completion qualification
+
+Signed source `84f158c0c1593f0989538471ca553e71a073404c` passed
+[Windows/Linux CI](https://github.com/akolybelnikov/go-simd/actions/runs/49291280532)
+and the [Pages build, three-browser qualification and deployment](https://github.com/akolybelnikov/go-simd/actions/runs/49291280367).
+Each browser passed four UI tests covering all 23 operations, maximum float64
+size, repeat bounds, stop/restart, validated saved-file reopening (including a
+cancelled run), JSON/Markdown/AI handoff, generic seven-size plots, parallel
+opt-in, mobile layout and stale-engine recovery. The 26 fixed-size experiments
+retained 162 observations per browser; sweeps/parallel/partial runs are separate
+objects in the evidence files.
+
+After deployment, the hosted runner completed `copy64` at 17 values/input and
+two repeats per method. Its JSON was downloaded, the page reloaded, and the file
+reopened with all six observations and final output flags intact. The UI labeled
+it imported evidence, restored the requested settings without starting a run,
+and retained the qualified module's size and SHA-256.
+
+| Browser in Ubuntu CI | Startup including download/compile | Maximum observed WASM reserve | Observed minimum positive timer step | Raw qualification evidence |
+| --- | --- | --- | --- | --- |
+| Chrome 159.0.8154.58 | 143.1 ms | 102 MiB | approximately 0.1 ms | [Chrome](qualified-chrome.json) |
+| Edge 159.0.4402.55 | 167.1 ms | 102 MiB | approximately 0.1 ms | [Edge](qualified-msedge.json) |
+| Firefox 162.0 (Playwright build) | 166 ms | 102 MiB | 1 ms | [Firefox](qualified-firefox.json) |
+
+These are individual functional CI observations, not startup guarantees or
+cross-browser performance rankings. The 5,511,096-byte module is under the
+6 MiB build budget; its SHA-256 is
+`061f64c3c6d59f23cd45e9a338d71a2cd082a29e45a6062a18772034384a2fb1`.
+The largest active float64 arrays were 96 MiB; runtime/workspace raised observed
+reserved linear memory to 106,954,752 bytes. Reserved WASM memory is not total
+browser-process memory. The files are exact copies of the successful jobs'
+`evidence.json` artifacts, with actual repeat durations/iterations, outputs,
+recorded browser/runtime provenance and resource facts.
+
+**Visibility verification limit:** Playwright and the in-app browser force
+visible-page semantics. CI therefore injects the hidden-state/visibility event
+and verifies that the real worker stops, partial results remain available and a
+new run succeeds. The record labels this explicitly. Physical OS/tab switching
+is not certified by these tools. Earlier failed qualification attempts exposed
+this harness limitation; they were not reported as passing native-visibility
+checks. See the [evidence and qualification contract](../../browser-evidence.md).
+
+Saved v3 integration is complete through the browser's own reader; native v1
+conversion is deliberately unsupported. Module integrity, startup/progress
+deadlines and observed-memory budgets are implemented. The runner remains
+experimental with the Go SIMD toolchain and does not claim universal device,
+thermal, timing-significance or native-performance qualification.
