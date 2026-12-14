@@ -7,6 +7,7 @@ const evidence = { schema: "go-simd.browser-qualification/v1", environment: "Iso
 test.afterAll(async ({ browser }) => {
   await mkdir(destination, { recursive: true });
   await writeFile(new URL("evidence.json", destination), JSON.stringify({ ...evidence, browser: process.env.SIMDLAB_TEST_BROWSER || "chrome", version: browser.version() }, null, 2));
+  console.log("QUALIFICATION_SUMMARY " + JSON.stringify({browser:process.env.SIMDLAB_TEST_BROWSER||"chrome",version:browser.version(),operations:evidence.runs.length,measurements:evidence.runs.flatMap(e=>e.results.flatMap(r=>r.series.flatMap(s=>s.repeats))).length,max_wasm_bytes:Math.max(0,...evidence.runs.flatMap(e=>e.results.map(r=>r.engine?.linear_memory_bytes||0))),startup_ms:evidence.runs[0]?.results[0]?.engine?.startup_ms,module_bytes:evidence.runs[0]?.results[0]?.engine?.module_bytes,diagnostics:evidence.diagnostics,sweep_sizes:evidence.sweep?.results.length,parallel_methods:evidence.parallel?.results[0]?.series.length}));
 });
 async function open(page) {
   await page.goto("browser/?group=addition");
@@ -83,13 +84,37 @@ test("repeat boundary, cancellation, hidden-tab cancellation and restarting", as
   const stopped = await raw(page); expect(stopped.status).toBe("cancelled");
   expect(stopped.results[0].completed_measurements).toBeGreaterThan(0);
   expect(stopped.results[0].completed_measurements).toBeLessThan(150); evidence.cancelled = stopped;
+  await page.locator("#open").setInputFiles({name:"cancelled.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify(stopped))});
+  await expect(page.locator("#open-status")).toContainText("Recorded status: cancelled");
+  expect((await raw(page)).results).toEqual(stopped.results);
   await page.locator("#run").click();
   await expect.poll(async () => { try {return (await raw(page)).results[0]?.completed_measurements || 0;} catch {return 0;} }).toBeGreaterThan(0);
-  const foreground = await context.newPage(); await foreground.goto("http://127.0.0.1:8827/site/privacy.html"); await foreground.bringToFront();
+  // window.open with no window features creates a real tab in this window.
+  // context.newPage creates another window, which leaves this page visible.
+  const tabEvent=context.waitForEvent("page");
+  await page.evaluate(() => { window.open("http://127.0.0.1:8827/site/privacy.html","_blank"); });
+  const foreground=await tabEvent; await foreground.bringToFront();
+  await expect.poll(()=>page.evaluate(()=>document.visibilityState)).toBe("hidden");
   await expect(page.locator("#status")).toContainText("tab became hidden");
   expect((await raw(page)).status).toBe("cancelled");
   await foreground.close(); await page.bringToFront(); await expect(page.locator("#run")).toBeEnabled();
   await measure(page,"copy64",17,1);
+});
+test("size sweeps retain generic curves and parallel methods remain opt-in", async ({ page }) => {
+  await open(page);
+  await page.locator("#operation").selectOption("copy64"); await page.locator("#repeats").fill("1");
+  await page.locator("#sweep").click(); await expect(page.locator("#status")).toContainText("Finished.", {timeout:150000});
+  const sweep = await raw(page); expect(sweep.results).toHaveLength(7);
+  expect(sweep.results.flatMap(r=>r.series).length).toBe(21);
+  expect(sweep.results.every(r=>r.status==="complete" && r.series.every(s=>s.output.final_verified))).toBe(true);
+  await expect(page.locator("#plot polyline")).toHaveCount(2); evidence.sweep=sweep;
+  await page.locator("#operation").selectOption("addition");
+  const parallel=page.locator('#methods input[value="simd-parallel-scalar-tail"]');
+  await expect(parallel).not.toBeChecked(); await parallel.check();
+  await page.locator("#size").fill("17"); await page.locator("#run").click();
+  await expect(page.locator("#status")).toContainText("Finished.");
+  const run=await raw(page); expect(run.results[0].series).toHaveLength(4);
+  expect(run.results[0].gomaxprocs).toBe(1); evidence.parallel=run;
 });
 test("stale engines fail clearly and remain restartable", async ({ page }) => {
   await page.route("**/simdlab.wasm?*", route => route.fulfill({status:200,body:"bad wasm",contentType:"application/wasm"}));
