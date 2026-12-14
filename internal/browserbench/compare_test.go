@@ -7,14 +7,14 @@ import (
 
 func TestCompareBoundsAndTailEvidence(t *testing.T) {
 	for _, size := range []int{0, MaxSize + 1} {
-		if _, err := Compare(size, time.Millisecond); err == nil {
+		if _, err := Run(Request{Group: "addition", Size: size, Repeats: Repeats}, time.Millisecond, nil); err == nil {
 			t.Fatalf("accepted size %d", size)
 		}
 	}
-	if _, err := Compare(5, 0); err == nil {
+	if _, err := Run(Request{Group: "addition", Size: 5, Repeats: Repeats}, 0, nil); err == nil {
 		t.Fatal("accepted a zero sample target")
 	}
-	result, err := Compare(5, time.Millisecond)
+	result, err := Run(Request{Group: "addition", Size: 5, Repeats: Repeats}, time.Millisecond, nil)
 	if err != nil {
 		t.Fatal(err)
 	}

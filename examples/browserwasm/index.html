@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>SIMD Lab · Small to large in your browser</title>
-  <link rel="stylesheet" href="style.css">
-  <script type="module" src="app.js"></script>
+  <link rel="stylesheet" href="style.css?v=3">
+  <script type="module" src="app.js?v=3"></script>
 </head>
 <body>
-<header><a href="../">SIMD Lab</a><span>Experimental browser runner · addition</span></header>
+<header><a href="../">SIMD Lab</a><span>Experimental browser runner · 23 operations</span></header>
 <main>
   <section class="intro">
     <h1>When does SIMD help?</h1>
@@ -16,23 +16,32 @@
   </section>
   <section class="card" aria-labelledby="execution-title">
     <h2 id="execution-title">Browser demo · no installation</h2>
-    <p>This experimental addition demo downloads Go WebAssembly and runs on the device running your browser. Choose a size or sweep below. GitHub Pages serves the files; it does not run your benchmark.</p>
-    <p><strong>To measure native Go on a particular machine, install SIMD Lab on that machine.</strong> That can be your own computer or a cloud VM. The native app provides the full operation catalog; these browser timings describe the browser runtime.</p>
+    <p>Choose any of the 23 operations, methods, array sizes and repeats. Go WebAssembly runs on the device running your browser. GitHub Pages serves the files; it does not run your benchmark.</p>
+    <p><strong>To measure native Go on a particular machine, install SIMD Lab on that machine.</strong> That can be your own computer or a cloud VM. Browser timings describe the browser runtime; the native app also provides CLI workflows and native multicore experiments.</p>
     <p><a href="../download.html#local">Install locally: <code>simdlab ui</code> →</a> · <a href="../download.html#cloud">Install on a cloud VM: run over SSH →</a> · <a href="https://github.com/akolybelnikov/go-simd/blob/main/docs/where-to-run.md">Examples and setup guide →</a></p>
   </section>
   <section class="card" aria-labelledby="setup-title">
     <h2 id="setup-title">Run small to large</h2>
-    <p>The same <code>out[i] = a[i] + b[i]</code> operation, using an ordinary loop, partial vectors, and full vectors with a scalar tail.</p>
+    <label for="operation">Operation</label>
+    <select id="operation" disabled><option>Loading the runtime catalog…</option></select>
+    <p id="operation-info"></p>
+    <p id="fixture-info" class="meta"></p>
+    <details><summary>Numerical rules</summary><p id="numeric-policy" class="meta"></p></details>
+    <fieldset id="methods" disabled><legend>Methods to compare</legend></fieldset>
+    <p class="meta">The reference is always included. Select at least one alternative. Serial methods are selected by default; parallel addition is optional and measures browser goroutine scheduling.</p>
     <div class="presets" aria-label="Array-size presets">
       <button type="button" data-size="16">16 · tiny</button>
       <button type="button" data-size="1024">1,024 · small</button>
-      <button type="button" data-size="262144">262,144 · 1 MiB/input</button>
-      <button type="button" data-size="1048576">1,048,576 · 4 MiB/input</button>
-      <button type="button" data-size="4194304">4,194,304 · 16 MiB/input</button>
+      <button type="button" data-size="262144">262,144 values</button>
+      <button type="button" data-size="1048576">1,048,576 values</button>
+      <button type="button" data-size="4194304">4,194,304 values</button>
     </div>
     <label for="size">Values per input array</label>
     <input id="size" type="number" min="1" max="4194304" step="1" value="1048576" required aria-describedby="size-hint">
     <p id="size-hint" class="meta"></p>
+    <label for="repeats">Repeats per method and array size</label>
+    <input id="repeats" type="number" min="1" max="50" step="1" value="5" disabled aria-describedby="repeats-hint">
+    <p id="repeats-hint" class="meta">Choose 1–50 repeated measurements. Calls within each measurement are calibrated automatically toward 50 ms; more repeats take longer.</p>
     <div class="controls">
       <button id="sweep" class="primary" disabled>Run small → large sweep</button>
       <button id="run" disabled>Run this size</button>
@@ -40,11 +49,11 @@
       <button id="restart" hidden>Reload engine</button>
     </div>
     <p id="status" role="status">Downloading the Go WebAssembly module…</p>
-    <p class="meta">Five repeats per method after warmup and calibration, targeting 50 ms per repeat. A sweep tests 7 sizes, up to 48 MiB across the two inputs and output. Keep this tab visible; hiding it stops the run.</p>
+    <p class="meta">Each Run starts a new experiment with your selected methods and repeat count. A sweep tests 7 sizes; memory depends on the operation and type (up to 96 MiB of active arrays, plus runtime/workspace overhead). Keep this tab visible; hiding it stops the run and retains completed measurements.</p>
   </section>
   <section class="card" aria-labelledby="results-title">
     <div class="results-head"><h2 id="results-title">Your results</h2><span id="result-count" class="meta">No measurements yet</span></div>
-    <p id="summary">Run a sweep to see where each SIMD strategy saves time or adds overhead. No winner is preselected.</p>
+    <p id="summary">Choose an operation and Run. Each new experiment replaces the displayed results; copy or download results you want to keep.</p>
     <div class="controls exports">
       <button id="copy" disabled>Copy results</button>
       <button id="copy-ai" disabled>Copy for AI interpretation</button>
@@ -55,14 +64,14 @@
     <details id="copy-review"><summary>Review or manually copy the report</summary><label for="copy-text">Selectable report text</label><textarea id="copy-text" rows="10" readonly></textarea></details>
     <div id="plot" class="plot" hidden></div>
     <p class="meta" id="plot-caption" hidden>Median speedup versus scalar. Above 1× means less time; below 1× means more time. Lines connect tested sizes only; they do not prove a crossover between them.</p>
-    <div class="table-scroll"><table><thead><tr><th>Values/input</th><th>Data/input</th><th>Method</th><th>Median/batch</th><th>Range</th><th>Time change</th><th>Speedup</th></tr></thead><tbody id="rows"></tbody></table></div>
+    <div class="table-scroll"><table><thead><tr><th>Values/input</th><th>Data/input</th><th>Method</th><th>Repeats</th><th>Median/batch</th><th>Range</th><th>Time change</th><th>Speedup</th></tr></thead><tbody id="rows"></tbody></table></div>
     <details><summary>Individual repeats and runtime facts</summary><label for="raw">Selectable JSON evidence</label><textarea id="raw" rows="12" readonly></textarea></details>
   </section>
   <section class="explain" aria-label="Understanding size and execution">
     <article class="card"><h2>Small versus large data</h2>
       <p><strong>Small arrays:</strong> setting up a call, checking lengths, handling the last values and using vector loads/stores can cost more than the arithmetic saved. A simple scalar loop may win.</p>
       <p><strong>Larger arrays:</strong> more work can amortize those fixed costs and let vector instructions process several values at once. The full-vector strategy helps distinguish partial-load overhead from SIMD itself.</p>
-      <p><strong>Very large arrays:</strong> addition reads two arrays and writes one. Data movement can become a limiting factor, so more values do not guarantee more speedup. Timing alone does not establish a cache or bandwidth bottleneck.</p>
+      <p><strong>Very large arrays:</strong> operations read and write different amounts of data. Data movement can become a limiting factor, so more values do not guarantee more speedup. Timing alone does not establish a cache or bandwidth bottleneck.</p>
       <p>“Small” and “large” are example sizes here, not measured cache boundaries. Data type, operation, machine and runtime all change the breakpoints.</p>
     </article>
     <article class="card"><h2>How this runs in your browser</h2>
@@ -72,6 +81,6 @@
     </article>
   </section>
 </main>
-<footer>Experimental addition runner. Compare all outcomes; larger inputs do not guarantee a SIMD win.</footer>
+<footer>Experimental browser runner. Compare all outcomes; larger inputs do not guarantee a SIMD win.</footer>
 </body>
 </html>

@@ -6,7 +6,7 @@ or a cloud VM—and run it there.**
 
 | Goal | What runs, and where | Installation |
 | --- | --- | --- |
-| Try the [WebAssembly demo](https://akolybelnikov.github.io/go-simd/browser/) | Experimental addition kernels in a Web Worker on the device running your browser | None; open the page and choose Run |
+| Try the [WebAssembly demo](https://akolybelnikov.github.io/go-simd/browser/) | All 23 operations in a Web Worker on your browsing device; configurable methods, sizes and 1–50 repeats | None; open the page and choose Run |
 | Measure native Go on your computer | Native SIMD Lab executable on that computer; full operation catalog | [Windows/Linux amd64 binary](releases.md), or [build from source](cli.md#install-the-cli-from-source) |
 | Measure native Go on a cloud VM | Native executable inside the target VM, controlled through SSH or a tunneled UI | Install the matching native app on the VM |
 
@@ -23,8 +23,9 @@ identities and should be interpreted separately.
 
 ## Try the browser demo
 
-1. Open the [WebAssembly addition demo](https://akolybelnikov.github.io/go-simd/browser/).
-2. Wait for **Ready**, then choose **Run small → large sweep**, or enter a size
+1. Open the [WebAssembly lab](https://akolybelnikov.github.io/go-simd/browser/).
+2. Wait for **Ready**, select an operation and its methods, then choose 1–50
+   repeats (default 5). Choose **Run small → large sweep**, or enter a size
    and choose **Run this size**. The sweep covers 16 through 4,194,304 values.
 3. Use **Copy results**, **Copy for AI interpretation**, **Download Markdown** or
    **Download JSON** to keep and interpret the observations.
@@ -33,6 +34,8 @@ No Go toolchain, native application or AI account is needed. The page downloads
 the compiled Go module and runs it in a worker on your current device. Keep
 the tab visible while measuring. Results stay in the browser until you copy
 or download them. See [browser execution and size limits](../examples/browserwasm/README.md).
+Serial methods are selected by default. Parallel addition is an explicit opt-in
+and measures browser goroutine scheduling, not native multicore scaling.
 
 ## Measure your own computer
 

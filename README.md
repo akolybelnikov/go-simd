@@ -14,8 +14,9 @@ machine where its executable runs. [Browser, local and cloud examples](docs/wher
 
 [Open the public UI preview](https://akolybelnikov.github.io/go-simd/) to browse
 operations and inspect sample results. The [experimental browser runner](https://akolybelnikov.github.io/go-simd/browser/)
-measures addition locally in a WebAssembly worker, from tiny arrays to 4,194,304
-values, with copy/Markdown/JSON exports. Use the native app for the full catalog.
+measures all 23 operations locally in a WebAssembly worker, from tiny arrays to
+4,194,304 values, with selectable methods, 1–50 repeats and copy/Markdown/JSON
+exports. Use the native app for native Go timings, CLI workflows and multicore experiments.
 The site deploys from this repository through
 [GitHub Pages](docs/github-pages.md).
 

@@ -10,6 +10,8 @@ on:
       - "site/**"
       - "examples/browserwasm/**"
       - "scripts/build-browser-wasm.py"
+      - "scripts/test-browser-wasm.py"
+      - "scripts/check-browser-wasm.mjs"
       - "scripts/build-site.py"
       - "scripts/finalize-site.py"
       - "scripts/generate-site-assets.py"
@@ -29,6 +31,8 @@ on:
       - "site/**"
       - "examples/browserwasm/**"
       - "scripts/build-browser-wasm.py"
+      - "scripts/test-browser-wasm.py"
+      - "scripts/check-browser-wasm.mjs"
       - "scripts/build-site.py"
       - "scripts/finalize-site.py"
       - "scripts/generate-site-assets.py"
@@ -71,6 +75,7 @@ jobs:
       - run: go build -trimpath -o bin/simdlab ./cmd/simdlab
       - run: python scripts/build-site.py --binary bin/simdlab --output dist/site
       - run: python scripts/build-browser-wasm.py --output dist/site/browser
+      - run: python scripts/test-browser-wasm.py --output dist/site/browser
       - run: python -m unittest discover -s scripts -p 'test_site.py'
       - name: Finalize static pages
         env:

@@ -1,97 +1,99 @@
-# Browser-local addition runner
+# Browser-local operation runner
 
-An experimental, addition-only runner, served on [GitHub Pages](https://akolybelnikov.github.io/go-simd/browser/).
-The full operation catalog remains available in the native app.
+Open the [WebAssembly lab](https://akolybelnikov.github.io/go-simd/browser/),
+choose any of the **23 operations**, select methods, sizes and **1–50 repeats**,
+then Run. No installation or AI account is needed. Native Go measurements
+require the native app on the target local/cloud machine; see
+[where to run](../../docs/where-to-run.md).
 
-**Visitors do not need to build or install anything:** open the hosted demo
-and choose Run. It measures the browser runtime on your current device.
-To measure native Go, install the native app on your own computer or target
-cloud VM. [Choose where to run: links and examples](../../docs/where-to-run.md).
-The build commands below are for contributors rebuilding the demo.
+## Experiments
 
-Build with the repository's Go toolchain:
+- One operation per experiment; all serial methods are selected by default,
+  including the required reference. Parallel addition is an explicit opt-in:
+  goroutines run within the single browser worker and establish no native
+  multicore scaling.
+- Default: 1,048,576 values per input and five repeats per method/size. Choose
+  any size from 1 to 4,194,304, or the seven-size sweep (16, 64, 1,024, 16,384,
+  262,144, 1,048,576, 4,194,304). Each Run starts a new result collection.
+- Repeats are timed measurements; the number of kernel calls within each is
+  automatically calibrated toward 50 ms. Calibration grows by four and caps at
+  4,194,304 calls, so samples can overshoot the target. Method order rotates.
+- Input fixtures and parameters use the shared registry defaults, shown in
+  the setup and report. This release adds no arbitrary input upload or manual
+  iteration-count control. Links such as `?group=copy64` select an operation
+  without starting work.
+- Stop terminates/restarts the worker. Hiding the tab also stops measurement.
+  Completed observations, including repeats within the interrupted size, remain
+  available. Reports distinguish partial/failed/cancelled runs from completion.
+- Copy results, Copy for AI, Markdown and JSON downloads retain methods,
+  requested/completed counts, ranges and evidence. Selectable text is the
+  manual clipboard fallback. Copy/export before starting another experiment.
+
+The Go module runs locally in a Web Worker; the server supplies static assets.
+Allocation, input/output hashing, warmup, calibration and progress messages are
+outside timing. Timed loops include Go dispatch, validation and kernel work.
+Browser scheduling, JIT, timers, background activity, array reuse and thermal
+state affect results. No repeat count by itself establishes significance,
+native performance, a cache boundary or a bandwidth bottleneck. Zero elapsed
+time means below timer precision, with no speedup/ranking for a zero median.
+
+## Typed outputs and execution paths
+
+The runner reuses `internal/catalog`, `internal/catalog/kernels` and
+`internal/input` for float32, float64, uint8 and uint64 operations. Packed byte
+predicates and fixed-block output arrays retain their actual extents. Exact
+contracts are checked against the reference before timing. Reduction results
+retain actual scalar bits and fold identities: different rounding orders may
+legitimately give different results. Other floating outputs retain fingerprints
+and reference comparison facts. Outputs are checked for consistency again
+after the final timed repeat; this is fixture checking, not a proof over all inputs.
+Arithmetic consistency checks allow unspecified NaN payloads while retaining
+actual bits/digests. Exact copies and bit-preserving operations keep strict checks.
+
+Reports record actual type-specific lanes, vector width, SDK emulation,
+GOMAXPROCS, FMA path, carryless capability/path, parameters and input fingerprint.
+Non-finite scalar values use strings plus bit patterns, and uint64 arrays use
+digests; JavaScript number conversion does not lose their bits.
+
+Go 1.27.3's WASM `CarrylessMultiplyOdd` uses the wrong second operand. A
+WASM-only implementation selects both operands explicitly and uses SDK
+even-lane multiplication for each pair. The path is labeled
+`wasm-sdk-even-lanes-workaround/v1`. Exhaustive 8-bit, random full-width,
+tail and alias tests cover it in WASM. Native carryless code is unchanged.
+WASM carryless arithmetic and fused arithmetic can use software even when
+other SIMD operations are active; reports preserve that distinction.
+
+## Sizes and memory
+
+Bytes are derived from the selected type and input/output shapes. At the
+4,194,304-value maximum, float32 addition uses 48 MiB of active arrays,
+float64 addition 96 MiB, uint8 addition 12 MiB, and reductions/packed predicates
+have smaller outputs. Runtime, workspace and retained reports add overhead.
+These are active/logical sizes, not measured DRAM traffic or cache capacities.
+
+## Build and validate
+
+Contributors can rebuild with the repository's Go toolchain:
 
 ```text
 python scripts/build-browser-wasm.py
+python scripts/test-browser-wasm.py
+node --test examples/browserwasm/report.test.mjs
 python -m http.server 8081 --bind 127.0.0.1 --directory dist
 ```
 
-Open <http://127.0.0.1:8081/browser-wasm/> in a SIMD-capable browser.
-`--output dist/site/browser` builds the same runner into the Pages artifact.
-The current module is about 4.7 MB before HTTP compression. The builder copies
-the matching Go JavaScript runtime and license; no CDN runtime is required.
+Open <http://127.0.0.1:8081/browser-wasm/>. Building with
+`--output dist/site/browser` integrates the runner with the full Pages export
+and its relative navigation links. The approximately 5.5 MB module is served
+with the matching Go JavaScript runtime and license. Protocol v3 assets use
+versioned URLs; stale/mismatched workers produce a reload error.
 
-## Execution and evidence
+`browser-wasm-calibrated/v3` and `go-simd.browser-experiment/v3` are separate
+from native captures and historical addition-only v1/v2 harnesses. The native
+capture importer does not accept browser exports. Historical
+[v2 observations](../../docs/browser-tests/2026-12-13/README.md) remain unchanged;
+[v3 validation](../../docs/browser-tests/2026-12-14/README.md) records new coverage.
 
-The server supplies static HTML, JavaScript and a compiled Go `.wasm` file.
-A Web Worker instantiates Go, allocates generated float32 arrays in browser
-memory, and calls the real Scalar, SIMDPartial and SIMDTail addition kernels.
-The worker keeps the page responsive; Stop terminates it and starts a fresh
-engine. Hiding the tab stops an active run to reduce background throttling.
-Measurements stay on the browser's machine. No provider credentials or result
-uploads are involved. SIMD processes multiple values per vector instruction;
-these methods are serial and do not demonstrate multiple CPU cores.
-
-`internal/browserbench` owns the bounded harness and statistics. It checks all
-output bits against addition for the generated fixture, warms each method,
-calibrates each method toward 50 ms, then retains five repeats per method.
-Calibration grows by four, so actual samples can overshoot the target; calls
-are capped at 4,194,304 per repeat. Method order rotates between repeats.
-Array allocation, fixture validation, calibration, observation of the last
-output and the JavaScript message round-trip are outside the reported timings.
-Timed calls include Go dispatch, kernel validation and array processing.
-
-The `browser-wasm-calibrated/v2` harness and `go-simd.browser-experiment/v2`
-JSON envelope are separate from native measurement captures and the historical
-fixed-iteration v1 prototype. JSON keeps raw durations, iteration counts,
-per-batch observations, medians/ranges, runtime vector width/emulation, browser
-user agent and recording time. It is not accepted by the native capture importer.
-
-Choose **Copy results**, **Copy for AI interpretation**, **Download Markdown**
-or **Download JSON**. The report and JSON are also selectable text. If browser
-clipboard access fails, the copy action opens and selects the report for manual
-Ctrl+C/Command+C. The AI handoff retains regressions and interpretation limits.
-
-## Small versus large
-
-The default is 1,048,576 values per input. The sweep tests 16, 64, 1,024,
-16,384, 262,144, 1,048,576 and 4,194,304 values. Custom sizes, including
-non-multiples of the vector width, are supported from 1 through 4,194,304.
-
-| Values per input | Each float32 input | Two inputs + output |
-| --- | --- | --- |
-| 16 | 64 B | 192 B |
-| 1,024 | 4 KiB | 12 KiB |
-| 262,144 | 1 MiB | 3 MiB |
-| 1,048,576 | 4 MiB | 12 MiB |
-| 4,194,304 | 16 MiB | 48 MiB |
-
-Tiny arrays can spend more time on call/setup, validation and remainder
-handling than arithmetic. Larger arrays can amortize those fixed costs and
-give vector instructions more work. For very large addition arrays, moving
-data may limit gains. These example sizes are not measured cache boundaries,
-and the logical two reads/one write per value is not measured DRAM traffic.
-Data type, operation, machine and runtime all affect the comparison. More
-values do not guarantee SIMD wins.
-
-The plot shows scalar median divided by each method's median: above 1× means
-less time, below 1× more time. The table retains every method and its observed
-range. Lines connect tested sizes only; they do not prove an unmeasured
-crossover. Browser scheduling, JIT, timer precision, thermal state and repeated
-array reuse affect results; five repeats do not establish significance or
-native Go performance. The page labels the old 64-value sum sample separately.
-Zero duration is labeled below timer precision; a zero median has no speedup
-or lowest-median ranking. Raw zero observations are retained.
-
-## Remaining scope
-
-The bounded addition experiment has cancellation, calibration, exports and
-browser provenance. Full operation coverage, native-report/import compatibility,
-stable browser evidence contracts, memory/download budgets across devices and
-Chrome/Edge/Firefox validation remain open. This runner and the larger source
-UI defaults are newer than released native `simdlab v0.1.0`.
-
-See [dated browser observations](../../docs/browser-tests/2026-12-13/README.md).
-Go documents [experimental SIMD](https://go.dev/blog/simd-experiment);
-MDN describes [WASM loading](https://developer.mozilla.org/en-US/docs/WebAssembly/Guides/Using_the_JavaScript_API)
-and [Web Workers](https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API/Using_web_workers).
+Chrome/Edge/Firefox/device qualification, stable native import compatibility
+and broader workload configuration remain separate work. Browser measurements
+and optional analytics retain the site's existing privacy/consent behavior.

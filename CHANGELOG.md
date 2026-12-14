@@ -5,6 +5,13 @@ product roadmap phases; M0 is the architecture behavior-freeze milestone.
 
 ## Unreleased
 
+- Expand browser WASM experiments to all 23 operations and 58 available methods;
+  select serial methods by default and offer parallel addition as an opt-in.
+  Add 1–50 repeats, typed memory/output facts, per-repeat progress and partial
+  exports. Version the broader fixture/harness evidence as browser v3.
+- Work around the Go 1.27.3 WASM odd-lane carryless operand defect using SDK
+  even-lane products. Preserve native code and add WASM numerical/API CI checks.
+
 - Clarify installation-free WebAssembly demos versus native measurements on an
   installed local/cloud machine. Add prominent UI links, local/SSH examples,
   cloud report retrieval and an optional SSH tunnel walkthrough.

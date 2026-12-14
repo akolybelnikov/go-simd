@@ -134,6 +134,7 @@ function chooseOperation(operation) {
     button.setAttribute("aria-pressed", String(button.dataset.group === operation.group));
   }
   byID("catalog-operation").textContent = operation.title;
+  if (publicSite) byID("catalog-browser").href = "browser/?group=" + encodeURIComponent(operation.group);
   byID("catalog-summary").textContent = operation.summary;
   const guide = byID("catalog-guide");
   guide.hidden = !operation.guide_url;

@@ -1,0 +1,2252 @@
+{
+  "schema": "go-simd.browser-validation/v1",
+  "purpose": "UI smoke checks, not a controlled performance study",
+  "runtime": {
+    "go_version": "go1.27.3-X:simd",
+    "platform": "js/wasm",
+    "vector_bits": 128,
+    "simd_emulated": false,
+    "gomaxprocs": 1,
+    "fma_path": "software-fma32/v1",
+    "carryless_hardware": false,
+    "carryless_path": "wasm-sdk-even-lanes-workaround/v1",
+    "browser": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36"
+  },
+  "runs": [
+    {
+      "operation": "addition",
+      "size": 17,
+      "bytes_per_input": 68,
+      "active_array_bytes": 204,
+      "input_fingerprint": "915f710663d91f8b663bee6c5dccf5f29df4e20402cf040c42e787f7cf52f506",
+      "lanes": 4,
+      "completed_measurements": 3,
+      "expected_measurements": 3,
+      "recorded_at": "2026-12-14T01:26:36.700Z",
+      "series": [
+        {
+          "label": "Scalar",
+          "max_ns": 28.58636474609375,
+          "measured": true,
+          "median_ns": 28.58636474609375,
+          "method": "scalar",
+          "min_ns": 28.58636474609375,
+          "output": {
+            "elements": 17,
+            "final_verified": true,
+            "sha256": "38e7e28bd830231e56291b5edcae09bf8f87fc20828331a9d7521a714ae54d32"
+          },
+          "output_check": "output matches reference on this generated fixture",
+          "repeats": [
+            {
+              "duration_ns": 119899904,
+              "iterations": 4194304,
+              "ns_per_batch": 28.58636474609375
+            }
+          ],
+          "speedup_vs_scalar": 1,
+          "time_change_percent": 0,
+          "worker_policy": "serial"
+        },
+        {
+          "label": "SIMDPartial",
+          "max_ns": 46.44384765625,
+          "measured": true,
+          "median_ns": 46.44384765625,
+          "method": "simd-partial",
+          "min_ns": 46.44384765625,
+          "output": {
+            "elements": 17,
+            "final_verified": true,
+            "sha256": "38e7e28bd830231e56291b5edcae09bf8f87fc20828331a9d7521a714ae54d32"
+          },
+          "output_check": "output matches reference on this generated fixture",
+          "repeats": [
+            {
+              "duration_ns": 194799616,
+              "iterations": 4194304,
+              "ns_per_batch": 46.44384765625
+            }
+          ],
+          "speedup_vs_scalar": 0.6155038005824406,
+          "time_change_percent": 62.46853375295447,
+          "worker_policy": "serial"
+        },
+        {
+          "label": "SIMDTail",
+          "max_ns": 39.38677978515625,
+          "measured": true,
+          "median_ns": 39.38677978515625,
+          "method": "simd-scalar-tail",
+          "min_ns": 39.38677978515625,
+          "output": {
+            "elements": 17,
+            "final_verified": true,
+            "sha256": "38e7e28bd830231e56291b5edcae09bf8f87fc20828331a9d7521a714ae54d32"
+          },
+          "output_check": "output matches reference on this generated fixture",
+          "repeats": [
+            {
+              "duration_ns": 165200128,
+              "iterations": 4194304,
+              "ns_per_batch": 39.38677978515625
+            }
+          ],
+          "speedup_vs_scalar": 0.7257857814734865,
+          "time_change_percent": 37.78170164339748,
+          "worker_policy": "serial"
+        }
+      ],
+      "request": {
+        "group": "addition",
+        "methods": [
+          "scalar",
+          "simd-partial",
+          "simd-scalar-tail"
+        ],
+        "repeats": 1,
+        "sizes": [
+          17
+        ]
+      },
+      "operation_identity": {
+        "id": "add",
+        "type": "float32",
+        "arithmetic_id": "go-float32-add-v1",
+        "generator": "generated-float32-v1",
+        "parameters": "",
+        "reference": "scalar"
+      }
+    },
+    {
+      "operation": "affinefma",
+      "size": 17,
+      "bytes_per_input": 68,
+      "active_array_bytes": 136,
+      "input_fingerprint": "00504878028c110bf35d318db6b82b4d229cc2e7b5af453a6b697e2a187811c9",
+      "lanes": 4,
+      "completed_measurements": 2,
+      "expected_measurements": 2,
+      "recorded_at": "2026-12-14T01:26:38.083Z",
+      "series": [
+        {
+          "label": "Scalar",
+          "max_ns": 179.4814453125,
+          "measured": true,
+          "median_ns": 179.4814453125,
+          "method": "scalar",
+          "min_ns": 179.4814453125,
+          "output": {
+            "elements": 17,
+            "final_verified": true,
+            "sha256": "48a2f643129e705e8eb9225eaf766f0e68ac3b44da54227039499731de087362"
+          },
+          "output_check": "output matches reference on this generated fixture",
+          "repeats": [
+            {
+              "duration_ns": 188199936,
+              "iterations": 1048576,
+              "ns_per_batch": 179.4814453125
+            }
+          ],
+          "speedup_vs_scalar": 1,
+          "time_change_percent": 0,
+          "worker_policy": "serial"
+        },
+        {
+          "label": "SIMDPartial",
+          "max_ns": 185.7763671875,
+          "measured": true,
+          "median_ns": 185.7763671875,
+          "method": "simd-partial",
+          "min_ns": 185.7763671875,
+          "output": {
+            "elements": 17,
+            "final_verified": true,
+            "sha256": "48a2f643129e705e8eb9225eaf766f0e68ac3b44da54227039499731de087362"
+          },
+          "output_check": "output matches reference on this generated fixture",
+          "repeats": [
+            {
+              "duration_ns": 48700160,
+              "iterations": 262144,
+              "ns_per_batch": 185.7763671875
+            }
+          ],
+          "speedup_vs_scalar": 0.9661155938707388,
+          "time_change_percent": 3.5072828080026555,
+          "worker_policy": "serial"
+        }
+      ],
+      "request": {
+        "group": "affinefma",
+        "methods": [
+          "scalar",
+          "simd-partial"
+        ],
+        "repeats": 1,
+        "sizes": [
+          17
+        ]
+      },
+      "operation_identity": {
+        "id": "affine-fma-f32",
+        "type": "float32",
+        "arithmetic_id": "float32-affine-fused-rne-v1",
+        "generator": "generated-affine-fma-float32-v1/balanced",
+        "parameters": "alpha=float32:0x3fc00000;beta=float32:0xbf000000",
+        "reference": "scalar"
+      }
+    },
+    {
+      "operation": "affine",
+      "size": 17,
+      "bytes_per_input": 68,
+      "active_array_bytes": 136,
+      "input_fingerprint": "00504878028c110bf35d318db6b82b4d229cc2e7b5af453a6b697e2a187811c9",
+      "lanes": 4,
+      "completed_measurements": 2,
+      "expected_measurements": 2,
+      "recorded_at": "2026-12-14T01:26:38.799Z",
+      "series": [
+        {
+          "label": "Scalar",
+          "max_ns": 25.177001953125,
+          "measured": true,
+          "median_ns": 25.177001953125,
+          "method": "scalar",
+          "min_ns": 25.177001953125,
+          "output": {
+            "elements": 17,
+            "final_verified": true,
+            "sha256": "48a2f643129e705e8eb9225eaf766f0e68ac3b44da54227039499731de087362"
+          },
+          "output_check": "output matches reference on this generated fixture",
+          "repeats": [
+            {
+              "duration_ns": 105600000,
+              "iterations": 4194304,
+              "ns_per_batch": 25.177001953125
+            }
+          ],
+          "speedup_vs_scalar": 1,
+          "time_change_percent": 0,
+          "worker_policy": "serial"
+        },
+        {
+          "label": "SIMDPartial",
+          "max_ns": 33.80767822265625,
+          "measured": true,
+          "median_ns": 33.80767822265625,
+          "method": "simd-partial",
+          "min_ns": 33.80767822265625,
+          "output": {
+            "elements": 17,
+            "final_verified": true,
+            "sha256": "48a2f643129e705e8eb9225eaf766f0e68ac3b44da54227039499731de087362"
+          },
+          "output_check": "output matches reference on this generated fixture",
+          "repeats": [
+            {
+              "duration_ns": 141799680,
+              "iterations": 4194304,
+              "ns_per_batch": 33.80767822265625
+            }
+          ],
+          "speedup_vs_scalar": 0.7447125409591897,
+          "time_change_percent": 34.28,
+          "worker_policy": "serial"
+        }
+      ],
+      "request": {
+        "group": "affine",
+        "methods": [
+          "scalar",
+          "simd-partial"
+        ],
+        "repeats": 1,
+        "sizes": [
+          17
+        ]
+      },
+      "operation_identity": {
+        "id": "affine-f32",
+        "type": "float32",
+        "arithmetic_id": "float32-affine-unfused-v1",
+        "generator": "generated-unary-float32-v1",
+        "parameters": "alpha=float32:0x3fc00000;beta=float32:0xbf000000",
+        "reference": "scalar"
+      }
+    },
+    {
+      "operation": "scale",
+      "size": 17,
+      "bytes_per_input": 68,
+      "active_array_bytes": 136,
+      "input_fingerprint": "00504878028c110bf35d318db6b82b4d229cc2e7b5af453a6b697e2a187811c9",
+      "lanes": 4,
+      "completed_measurements": 2,
+      "expected_measurements": 2,
+      "recorded_at": "2026-12-14T01:26:39.650Z",
+      "series": [
+        {
+          "label": "Scalar",
+          "max_ns": 22.41131591796875,
+          "measured": true,
+          "median_ns": 22.41131591796875,
+          "method": "scalar",
+          "min_ns": 22.41131591796875,
+          "output": {
+            "elements": 17,
+            "final_verified": true,
+            "sha256": "cdbc6508060a7e4b3eb49d944825cf2373c34a87a86d22ac274e2217e1069974"
+          },
+          "output_check": "output matches reference on this generated fixture",
+          "repeats": [
+            {
+              "duration_ns": 93999872,
+              "iterations": 4194304,
+              "ns_per_batch": 22.41131591796875
+            }
+          ],
+          "speedup_vs_scalar": 1,
+          "time_change_percent": 0,
+          "worker_policy": "serial"
+        },
+        {
+          "label": "SIMDPartial",
+          "max_ns": 32.21038818359375,
+          "measured": true,
+          "median_ns": 32.21038818359375,
+          "method": "simd-partial",
+          "min_ns": 32.21038818359375,
+          "output": {
+            "elements": 17,
+            "final_verified": true,
+            "sha256": "cdbc6508060a7e4b3eb49d944825cf2373c34a87a86d22ac274e2217e1069974"
+          },
+          "output_check": "output matches reference on this generated fixture",
+          "repeats": [
+            {
+              "duration_ns": 135100160,
+              "iterations": 4194304,
+              "ns_per_batch": 32.21038818359375
+            }
+          ],
+          "speedup_vs_scalar": 0.6957791315717169,
+          "time_change_percent": 43.72377017704875,
+          "worker_policy": "serial"
+        }
+      ],
+      "request": {
+        "group": "scale",
+        "methods": [
+          "scalar",
+          "simd-partial"
+        ],
+        "repeats": 1,
+        "sizes": [
+          17
+        ]
+      },
+      "operation_identity": {
+        "id": "scale-f32",
+        "type": "float32",
+        "arithmetic_id": "float32-scale-v1",
+        "generator": "generated-unary-float32-v1",
+        "parameters": "alpha=float32:0x3fc00000",
+        "reference": "scalar"
+      }
+    },
+    {
+      "operation": "computation",
+      "size": 17,
+      "bytes_per_input": 68,
+      "active_array_bytes": 204,
+      "input_fingerprint": "915f710663d91f8b663bee6c5dccf5f29df4e20402cf040c42e787f7cf52f506",
+      "lanes": 4,
+      "completed_measurements": 2,
+      "expected_measurements": 2,
+      "recorded_at": "2026-12-14T01:26:40.466Z",
+      "series": [
+        {
+          "label": "Scalar",
+          "max_ns": 35.0714111328125,
+          "measured": true,
+          "median_ns": 35.0714111328125,
+          "method": "scalar",
+          "min_ns": 35.0714111328125,
+          "output": {
+            "elements": 17,
+            "final_verified": true,
+            "sha256": "e49c888f2680555270e9aca1324c14a6999468284b5c3cc97db3674c30253433"
+          },
+          "output_check": "output matches reference on this generated fixture",
+          "repeats": [
+            {
+              "duration_ns": 147100160,
+              "iterations": 4194304,
+              "ns_per_batch": 35.0714111328125
+            }
+          ],
+          "speedup_vs_scalar": 1,
+          "time_change_percent": 0,
+          "worker_policy": "serial"
+        },
+        {
+          "label": "SIMD",
+          "max_ns": 47.1591796875,
+          "measured": true,
+          "median_ns": 47.1591796875,
+          "method": "simd-partial",
+          "min_ns": 47.1591796875,
+          "output": {
+            "elements": 17,
+            "final_verified": true,
+            "sha256": "e49c888f2680555270e9aca1324c14a6999468284b5c3cc97db3674c30253433"
+          },
+          "output_check": "output matches reference on this generated fixture",
+          "repeats": [
+            {
+              "duration_ns": 197799936,
+              "iterations": 4194304,
+              "ns_per_batch": 47.1591796875
+            }
+          ],
+          "speedup_vs_scalar": 0.7436815348615684,
+          "time_change_percent": 34.466159656114584,
+          "worker_policy": "serial"
+        }
+      ],
+      "request": {
+        "group": "computation",
+        "methods": [
+          "scalar",
+          "simd-partial"
+        ],
+        "repeats": 1,
+        "sizes": [
+          17
+        ]
+      },
+      "operation_identity": {
+        "id": "compute-expression",
+        "type": "float32",
+        "arithmetic_id": "go-float32-quadratic-v1",
+        "generator": "generated-float32-v1",
+        "parameters": "",
+        "reference": "scalar"
+      }
+    },
+    {
+      "operation": "selection",
+      "size": 17,
+      "bytes_per_input": 68,
+      "active_array_bytes": 204,
+      "input_fingerprint": "1461dca43ca5f56d1b3c2fc36bee83a4e2c4ffc94c5fc728ad1bc063320cb569",
+      "lanes": 4,
+      "completed_measurements": 2,
+      "expected_measurements": 2,
+      "recorded_at": "2026-12-14T01:26:41.516Z",
+      "series": [
+        {
+          "label": "Scalar",
+          "max_ns": 43.7974853515625,
+          "measured": true,
+          "median_ns": 43.7974853515625,
+          "method": "scalar",
+          "min_ns": 43.7974853515625,
+          "output": {
+            "elements": 17,
+            "final_verified": true,
+            "sha256": "842f0c104c41e29fd23b81a2b5ce78845ce6f4b94c4f52b8bad0aa24c3c54aed"
+          },
+          "output_check": "output matches reference on this generated fixture",
+          "repeats": [
+            {
+              "duration_ns": 183699968,
+              "iterations": 4194304,
+              "ns_per_batch": 43.7974853515625
+            }
+          ],
+          "speedup_vs_scalar": 1,
+          "time_change_percent": 0,
+          "worker_policy": "serial"
+        },
+        {
+          "label": "SIMDPartial",
+          "max_ns": 47.6121826171875,
+          "measured": true,
+          "median_ns": 47.6121826171875,
+          "method": "simd-partial",
+          "min_ns": 47.6121826171875,
+          "output": {
+            "elements": 17,
+            "final_verified": true,
+            "sha256": "842f0c104c41e29fd23b81a2b5ce78845ce6f4b94c4f52b8bad0aa24c3c54aed"
+          },
+          "output_check": "output matches reference on this generated fixture",
+          "repeats": [
+            {
+              "duration_ns": 199699968,
+              "iterations": 4194304,
+              "ns_per_batch": 47.6121826171875
+            }
+          ],
+          "speedup_vs_scalar": 0.9198798068911056,
+          "time_change_percent": 8.709854538461324,
+          "worker_policy": "serial"
+        }
+      ],
+      "request": {
+        "group": "selection",
+        "methods": [
+          "scalar",
+          "simd-partial"
+        ],
+        "repeats": 1,
+        "sizes": [
+          17
+        ]
+      },
+      "operation_identity": {
+        "id": "select-gt-f32",
+        "type": "float32",
+        "arithmetic_id": "float32-select-ordered-bits-v1",
+        "generator": "predicate-float32-v1/alternating",
+        "parameters": "threshold=float32:0x00000000",
+        "reference": "scalar"
+      }
+    },
+    {
+      "operation": "copy64",
+      "size": 17,
+      "bytes_per_input": 136,
+      "active_array_bytes": 272,
+      "input_fingerprint": "12cd76244e63911ab3892ff395486665995cc28e1cbaa52d180fd5513a089213",
+      "lanes": 2,
+      "completed_measurements": 3,
+      "expected_measurements": 3,
+      "recorded_at": "2026-12-14T01:26:42.683Z",
+      "series": [
+        {
+          "label": "Scalar",
+          "max_ns": 22.07757568359375,
+          "measured": true,
+          "median_ns": 22.07757568359375,
+          "method": "scalar",
+          "min_ns": 22.07757568359375,
+          "output": {
+            "elements": 17,
+            "final_verified": true,
+            "sha256": "12cd76244e63911ab3892ff395486665995cc28e1cbaa52d180fd5513a089213"
+          },
+          "output_check": "output matches reference on this generated fixture",
+          "repeats": [
+            {
+              "duration_ns": 92600064,
+              "iterations": 4194304,
+              "ns_per_batch": 22.07757568359375
+            }
+          ],
+          "speedup_vs_scalar": 1,
+          "time_change_percent": 0,
+          "worker_policy": "serial"
+        },
+        {
+          "label": "GoCopy",
+          "max_ns": 12.8746337890625,
+          "measured": true,
+          "median_ns": 12.8746337890625,
+          "method": "go-copy",
+          "min_ns": 12.8746337890625,
+          "output": {
+            "elements": 17,
+            "final_verified": true,
+            "sha256": "12cd76244e63911ab3892ff395486665995cc28e1cbaa52d180fd5513a089213"
+          },
+          "output_check": "output matches reference on this generated fixture",
+          "repeats": [
+            {
+              "duration_ns": 54000128,
+              "iterations": 4194304,
+              "ns_per_batch": 12.8746337890625
+            }
+          ],
+          "speedup_vs_scalar": 1.714811935260598,
+          "time_change_percent": -41.684567302242904,
+          "worker_policy": "serial"
+        },
+        {
+          "label": "SIMDPartial",
+          "max_ns": 60.272216796875,
+          "measured": true,
+          "median_ns": 60.272216796875,
+          "method": "simd-partial",
+          "min_ns": 60.272216796875,
+          "output": {
+            "elements": 17,
+            "final_verified": true,
+            "sha256": "12cd76244e63911ab3892ff395486665995cc28e1cbaa52d180fd5513a089213"
+          },
+          "output_check": "output matches reference on this generated fixture",
+          "repeats": [
+            {
+              "duration_ns": 63200000,
+              "iterations": 1048576,
+              "ns_per_batch": 60.272216796875
+            }
+          ],
+          "speedup_vs_scalar": 0.3662977215189873,
+          "time_change_percent": 173.00197114334608,
+          "worker_policy": "serial"
+        }
+      ],
+      "request": {
+        "group": "copy64",
+        "methods": [
+          "scalar",
+          "go-copy",
+          "simd-partial"
+        ],
+        "repeats": 1,
+        "sizes": [
+          17
+        ]
+      },
+      "operation_identity": {
+        "id": "copy-f64",
+        "type": "float64",
+        "arithmetic_id": "binary64-exact-copy-v1",
+        "generator": "generated-copy-float64-bits-v1",
+        "parameters": "",
+        "reference": "scalar"
+      }
+    },
+    {
+      "operation": "sum8",
+      "size": 17,
+      "bytes_per_input": 68,
+      "active_array_bytes": 80,
+      "input_fingerprint": "00504878028c110bf35d318db6b82b4d229cc2e7b5af453a6b697e2a187811c9",
+      "lanes": 4,
+      "completed_measurements": 2,
+      "expected_measurements": 2,
+      "recorded_at": "2026-12-14T01:26:43.416Z",
+      "series": [
+        {
+          "label": "Scalar",
+          "max_ns": 42.31927490234375,
+          "measured": true,
+          "median_ns": 42.31927490234375,
+          "method": "scalar",
+          "min_ns": 42.31927490234375,
+          "output": {
+            "elements": 3,
+            "final_verified": true,
+            "sha256": "0a7c5fa5de9c9e06d0ffbcd1070e931b157894d74bf4525e80076a3a2e650331"
+          },
+          "output_check": "output matches reference on this generated fixture",
+          "repeats": [
+            {
+              "duration_ns": 177499904,
+              "iterations": 4194304,
+              "ns_per_batch": 42.31927490234375
+            }
+          ],
+          "speedup_vs_scalar": 1,
+          "time_change_percent": 0,
+          "worker_policy": "serial"
+        },
+        {
+          "label": "SIMDPartial",
+          "max_ns": 63.5146484375,
+          "measured": true,
+          "median_ns": 63.5146484375,
+          "method": "simd-partial",
+          "min_ns": 63.5146484375,
+          "output": {
+            "elements": 3,
+            "final_verified": true,
+            "sha256": "0a7c5fa5de9c9e06d0ffbcd1070e931b157894d74bf4525e80076a3a2e650331"
+          },
+          "output_check": "output matches reference on this generated fixture",
+          "repeats": [
+            {
+              "duration_ns": 66599936,
+              "iterations": 1048576,
+              "ns_per_batch": 63.5146484375
+            }
+          ],
+          "speedup_vs_scalar": 0.6662915712111195,
+          "time_change_percent": 50.08444398933308,
+          "worker_policy": "serial"
+        }
+      ],
+      "request": {
+        "group": "sum8",
+        "methods": [
+          "scalar",
+          "simd-partial"
+        ],
+        "repeats": 1,
+        "sizes": [
+          17
+        ]
+      },
+      "operation_identity": {
+        "id": "sum8-f32",
+        "type": "float32",
+        "arithmetic_id": "float32-sum8-pairs04-leftfold-v1",
+        "generator": "generated-sum8-float32-v1/balanced",
+        "parameters": "",
+        "reference": "scalar"
+      }
+    },
+    {
+      "operation": "copy",
+      "size": 17,
+      "bytes_per_input": 68,
+      "active_array_bytes": 136,
+      "input_fingerprint": "b1df95b78436c2332271891c4f6e0cc4b35d5eca25e8f43867c06e2d7c2dfe29",
+      "lanes": 4,
+      "completed_measurements": 4,
+      "expected_measurements": 4,
+      "recorded_at": "2026-12-14T01:26:44.233Z",
+      "series": [
+        {
+          "label": "Scalar",
+          "max_ns": 22.2921142578125,
+          "measured": true,
+          "median_ns": 22.2921142578125,
+          "method": "scalar",
+          "min_ns": 22.2921142578125,
+          "output": {
+            "elements": 17,
+            "final_verified": true,
+            "sha256": "b1df95b78436c2332271891c4f6e0cc4b35d5eca25e8f43867c06e2d7c2dfe29"
+          },
+          "output_check": "output matches reference on this generated fixture",
+          "repeats": [
+            {
+              "duration_ns": 93499904,
+              "iterations": 4194304,
+              "ns_per_batch": 22.2921142578125
+            }
+          ],
+          "speedup_vs_scalar": 1,
+          "time_change_percent": 0,
+          "worker_policy": "serial"
+        },
+        {
+          "label": "GoCopy",
+          "max_ns": 12.15936279296875,
+          "measured": true,
+          "median_ns": 12.15936279296875,
+          "method": "go-copy",
+          "min_ns": 12.15936279296875,
+          "output": {
+            "elements": 17,
+            "final_verified": true,
+            "sha256": "b1df95b78436c2332271891c4f6e0cc4b35d5eca25e8f43867c06e2d7c2dfe29"
+          },
+          "output_check": "output matches reference on this generated fixture",
+          "repeats": [
+            {
+              "duration_ns": 51000064,
+              "iterations": 4194304,
+              "ns_per_batch": 12.15936279296875
+            }
+          ],
+          "speedup_vs_scalar": 1.8333291503320464,
+          "time_change_percent": -45.45442100133065,
+          "worker_policy": "serial"
+        },
+        {
+          "label": "SIMDPartial",
+          "max_ns": 33.73626708984375,
+          "measured": true,
+          "median_ns": 33.73626708984375,
+          "method": "simd-partial",
+          "min_ns": 33.73626708984375,
+          "output": {
+            "elements": 17,
+            "final_verified": true,
+            "sha256": "b1df95b78436c2332271891c4f6e0cc4b35d5eca25e8f43867c06e2d7c2dfe29"
+          },
+          "output_check": "output matches reference on this generated fixture",
+          "repeats": [
+            {
+              "duration_ns": 141500160,
+              "iterations": 4194304,
+              "ns_per_batch": 33.73626708984375
+            }
+          ],
+          "speedup_vs_scalar": 0.6607759595466182,
+          "time_change_percent": 51.33722490239134,
+          "worker_policy": "serial"
+        },
+        {
+          "label": "SIMDTail",
+          "max_ns": 23.34112548828125,
+          "measured": true,
+          "median_ns": 23.34112548828125,
+          "method": "simd-scalar-tail",
+          "min_ns": 23.34112548828125,
+          "output": {
+            "elements": 17,
+            "final_verified": true,
+            "sha256": "b1df95b78436c2332271891c4f6e0cc4b35d5eca25e8f43867c06e2d7c2dfe29"
+          },
+          "output_check": "output matches reference on this generated fixture",
+          "repeats": [
+            {
+              "duration_ns": 97899776,
+              "iterations": 4194304,
+              "ns_per_batch": 23.34112548828125
+            }
+          ],
+          "speedup_vs_scalar": 0.9550573844009612,
+          "time_change_percent": 4.705750286117941,
+          "worker_policy": "serial"
+        }
+      ],
+      "request": {
+        "group": "copy",
+        "methods": [
+          "scalar",
+          "go-copy",
+          "simd-partial",
+          "simd-scalar-tail"
+        ],
+        "repeats": 1,
+        "sizes": [
+          17
+        ]
+      },
+      "operation_identity": {
+        "id": "copy-f32",
+        "type": "float32",
+        "arithmetic_id": "float32-copy-bits-v1",
+        "generator": "generated-copy-float32-bits-v1",
+        "parameters": "",
+        "reference": "scalar"
+      }
+    },
+    {
+      "operation": "dot",
+      "size": 17,
+      "bytes_per_input": 68,
+      "active_array_bytes": 140,
+      "input_fingerprint": "848c6435d175c347b12978226150ec8a90eb5aab6da8672201d4d4697e42df77",
+      "lanes": 4,
+      "completed_measurements": 4,
+      "expected_measurements": 4,
+      "recorded_at": "2026-12-14T01:26:45.383Z",
+      "series": [
+        {
+          "label": "Scalar",
+          "max_ns": 25.4869384765625,
+          "measured": true,
+          "median_ns": 25.4869384765625,
+          "method": "scalar",
+          "min_ns": 25.4869384765625,
+          "output": {
+            "elements": 1,
+            "final_verified": true,
+            "fold": {
+              "NativeLanes": {
+                "Known": true,
+                "Value": 4
+              },
+              "OrderID": "left-to-right-unfused-dot-f32/v1",
+              "TailID": "none",
+              "VectorAccumulators": 0
+            },
+            "scalar_bits": "0x414c0000",
+            "scalar_value": "12.75"
+          },
+          "output_check": "actual scalar bits and method-specific reduction fold retained",
+          "repeats": [
+            {
+              "duration_ns": 106899968,
+              "iterations": 4194304,
+              "ns_per_batch": 25.4869384765625
+            }
+          ],
+          "speedup_vs_scalar": 1,
+          "time_change_percent": 0,
+          "worker_policy": "serial"
+        },
+        {
+          "label": "SIMDStriped",
+          "max_ns": 40.8887939453125,
+          "measured": true,
+          "median_ns": 40.8887939453125,
+          "method": "simd-striped",
+          "min_ns": 40.8887939453125,
+          "output": {
+            "elements": 1,
+            "final_verified": true,
+            "fold": {
+              "NativeLanes": {
+                "Known": true,
+                "Value": 4
+              },
+              "OrderID": "striped-lane-unfused-dot-f32/v1",
+              "TailID": "scalar-products-after-lanes/v1",
+              "VectorAccumulators": 1
+            },
+            "scalar_bits": "0x414c0000",
+            "scalar_value": "12.75"
+          },
+          "output_check": "actual scalar bits and method-specific reduction fold retained",
+          "repeats": [
+            {
+              "duration_ns": 171500032,
+              "iterations": 4194304,
+              "ns_per_batch": 40.8887939453125
+            }
+          ],
+          "speedup_vs_scalar": 0.6233233122662041,
+          "time_change_percent": 60.43038665830096,
+          "worker_policy": "serial"
+        },
+        {
+          "label": "SIMDStriped2",
+          "max_ns": 40.22125244140625,
+          "measured": true,
+          "median_ns": 40.22125244140625,
+          "method": "simd-striped-2",
+          "min_ns": 40.22125244140625,
+          "output": {
+            "elements": 1,
+            "final_verified": true,
+            "fold": {
+              "NativeLanes": {
+                "Known": true,
+                "Value": 4
+              },
+              "OrderID": "striped-2-accumulators-unfused-dot-f32/v1",
+              "TailID": "scalar-products-after-lanes/v1",
+              "VectorAccumulators": 2
+            },
+            "scalar_bits": "0x414c0000",
+            "scalar_value": "12.75"
+          },
+          "output_check": "actual scalar bits and method-specific reduction fold retained",
+          "repeats": [
+            {
+              "duration_ns": 168700160,
+              "iterations": 4194304,
+              "ns_per_batch": 40.22125244140625
+            }
+          ],
+          "speedup_vs_scalar": 0.6336684446535202,
+          "time_change_percent": 57.811235266225715,
+          "worker_policy": "serial"
+        },
+        {
+          "label": "SIMDStriped4",
+          "max_ns": 43.630615234375,
+          "measured": true,
+          "median_ns": 43.630615234375,
+          "method": "simd-striped-4",
+          "min_ns": 43.630615234375,
+          "output": {
+            "elements": 1,
+            "final_verified": true,
+            "fold": {
+              "NativeLanes": {
+                "Known": true,
+                "Value": 4
+              },
+              "OrderID": "striped-4-accumulators-unfused-dot-f32/v1",
+              "TailID": "scalar-products-after-lanes/v1",
+              "VectorAccumulators": 4
+            },
+            "scalar_bits": "0x414c0000",
+            "scalar_value": "12.75"
+          },
+          "output_check": "actual scalar bits and method-specific reduction fold retained",
+          "repeats": [
+            {
+              "duration_ns": 183000064,
+              "iterations": 4194304,
+              "ns_per_batch": 43.630615234375
+            }
+          ],
+          "speedup_vs_scalar": 0.5841526263072783,
+          "time_change_percent": 71.18813730608413,
+          "worker_policy": "serial"
+        }
+      ],
+      "request": {
+        "group": "dot",
+        "methods": [
+          "scalar",
+          "simd-striped",
+          "simd-striped-2",
+          "simd-striped-4"
+        ],
+        "repeats": 1,
+        "sizes": [
+          17
+        ]
+      },
+      "operation_identity": {
+        "id": "dot-f32",
+        "type": "float32",
+        "arithmetic_id": "float32-dot-unfused-ordered-folds-v1",
+        "generator": "generated-dot-float32-v1/balanced",
+        "parameters": "",
+        "reference": "scalar"
+      }
+    },
+    {
+      "operation": "bitroundtrip",
+      "size": 17,
+      "bytes_per_input": 68,
+      "active_array_bytes": 136,
+      "input_fingerprint": "b1df95b78436c2332271891c4f6e0cc4b35d5eca25e8f43867c06e2d7c2dfe29",
+      "lanes": 4,
+      "completed_measurements": 2,
+      "expected_measurements": 2,
+      "recorded_at": "2026-12-14T01:26:47.100Z",
+      "series": [
+        {
+          "label": "Scalar",
+          "max_ns": 30.8275146484375,
+          "measured": true,
+          "median_ns": 30.8275146484375,
+          "method": "scalar",
+          "min_ns": 30.8275146484375,
+          "output": {
+            "elements": 17,
+            "final_verified": true,
+            "sha256": "b1df95b78436c2332271891c4f6e0cc4b35d5eca25e8f43867c06e2d7c2dfe29"
+          },
+          "output_check": "output matches reference on this generated fixture",
+          "repeats": [
+            {
+              "duration_ns": 129299968,
+              "iterations": 4194304,
+              "ns_per_batch": 30.8275146484375
+            }
+          ],
+          "speedup_vs_scalar": 1,
+          "time_change_percent": 0,
+          "worker_policy": "serial"
+        },
+        {
+          "label": "SIMDPartial",
+          "max_ns": 43.2491455078125,
+          "measured": true,
+          "median_ns": 43.2491455078125,
+          "method": "simd-partial",
+          "min_ns": 43.2491455078125,
+          "output": {
+            "elements": 17,
+            "final_verified": true,
+            "sha256": "b1df95b78436c2332271891c4f6e0cc4b35d5eca25e8f43867c06e2d7c2dfe29"
+          },
+          "output_check": "output matches reference on this generated fixture",
+          "repeats": [
+            {
+              "duration_ns": 181400064,
+              "iterations": 4194304,
+              "ns_per_batch": 43.2491455078125
+            }
+          ],
+          "speedup_vs_scalar": 0.7127889877701477,
+          "time_change_percent": 40.29397439603388,
+          "worker_policy": "serial"
+        }
+      ],
+      "request": {
+        "group": "bitroundtrip",
+        "methods": [
+          "scalar",
+          "simd-partial"
+        ],
+        "repeats": 1,
+        "sizes": [
+          17
+        ]
+      },
+      "operation_identity": {
+        "id": "bit-roundtrip-f32",
+        "type": "float32",
+        "arithmetic_id": "float32-uint32-bit-roundtrip-v1",
+        "generator": "generated-bit-roundtrip-float32-v1",
+        "parameters": "",
+        "reference": "scalar"
+      }
+    },
+    {
+      "operation": "dotfma",
+      "size": 17,
+      "bytes_per_input": 68,
+      "active_array_bytes": 140,
+      "input_fingerprint": "848c6435d175c347b12978226150ec8a90eb5aab6da8672201d4d4697e42df77",
+      "lanes": 4,
+      "completed_measurements": 4,
+      "expected_measurements": 4,
+      "recorded_at": "2026-12-14T01:26:48.017Z",
+      "series": [
+        {
+          "label": "Scalar",
+          "max_ns": 181.29345703125,
+          "measured": true,
+          "median_ns": 181.29345703125,
+          "method": "scalar",
+          "min_ns": 181.29345703125,
+          "output": {
+            "elements": 1,
+            "final_verified": true,
+            "fold": {
+              "NativeLanes": {
+                "Known": true,
+                "Value": 4
+              },
+              "OrderID": "left-to-right-fma-dot-f32/v1",
+              "TailID": "none",
+              "VectorAccumulators": 0
+            },
+            "scalar_bits": "0x414c0000",
+            "scalar_value": "12.75"
+          },
+          "output_check": "actual scalar bits and method-specific reduction fold retained",
+          "repeats": [
+            {
+              "duration_ns": 190099968,
+              "iterations": 1048576,
+              "ns_per_batch": 181.29345703125
+            }
+          ],
+          "speedup_vs_scalar": 1,
+          "time_change_percent": 0,
+          "worker_policy": "serial"
+        },
+        {
+          "label": "SIMDStriped",
+          "max_ns": 283.4326171875,
+          "measured": true,
+          "median_ns": 283.4326171875,
+          "method": "simd-striped",
+          "min_ns": 283.4326171875,
+          "output": {
+            "elements": 1,
+            "final_verified": true,
+            "fold": {
+              "NativeLanes": {
+                "Known": true,
+                "Value": 4
+              },
+              "OrderID": "striped-lane-fma-dot-f32/v1",
+              "TailID": "fma-products-after-lanes/v1",
+              "VectorAccumulators": 1
+            },
+            "scalar_bits": "0x414c0000",
+            "scalar_value": "12.75"
+          },
+          "output_check": "actual scalar bits and method-specific reduction fold retained",
+          "repeats": [
+            {
+              "duration_ns": 74300160,
+              "iterations": 262144,
+              "ns_per_batch": 283.4326171875
+            }
+          ],
+          "speedup_vs_scalar": 0.6396351232621841,
+          "time_change_percent": 56.33913205077447,
+          "worker_policy": "serial"
+        },
+        {
+          "label": "SIMDStriped2",
+          "max_ns": 294.8759765625,
+          "measured": true,
+          "median_ns": 294.8759765625,
+          "method": "simd-striped-2",
+          "min_ns": 294.8759765625,
+          "output": {
+            "elements": 1,
+            "final_verified": true,
+            "fold": {
+              "NativeLanes": {
+                "Known": true,
+                "Value": 4
+              },
+              "OrderID": "striped-2-accumulators-fma-dot-f32/v1",
+              "TailID": "fma-products-after-lanes/v1",
+              "VectorAccumulators": 2
+            },
+            "scalar_bits": "0x414c0000",
+            "scalar_value": "12.75"
+          },
+          "output_check": "actual scalar bits and method-specific reduction fold retained",
+          "repeats": [
+            {
+              "duration_ns": 77299968,
+              "iterations": 262144,
+              "ns_per_batch": 294.8759765625
+            }
+          ],
+          "speedup_vs_scalar": 0.614812570168205,
+          "time_change_percent": 62.65119623797096,
+          "worker_policy": "serial"
+        },
+        {
+          "label": "SIMDStriped4",
+          "max_ns": 301.361328125,
+          "measured": true,
+          "median_ns": 301.361328125,
+          "method": "simd-striped-4",
+          "min_ns": 301.361328125,
+          "output": {
+            "elements": 1,
+            "final_verified": true,
+            "fold": {
+              "NativeLanes": {
+                "Known": true,
+                "Value": 4
+              },
+              "OrderID": "striped-4-accumulators-fma-dot-f32/v1",
+              "TailID": "fma-products-after-lanes/v1",
+              "VectorAccumulators": 4
+            },
+            "scalar_bits": "0x414c0000",
+            "scalar_value": "12.75"
+          },
+          "output_check": "actual scalar bits and method-specific reduction fold retained",
+          "repeats": [
+            {
+              "duration_ns": 79000064,
+              "iterations": 262144,
+              "ns_per_batch": 301.361328125
+            }
+          ],
+          "speedup_vs_scalar": 0.6015816898578715,
+          "time_change_percent": 66.22846354187708,
+          "worker_policy": "serial"
+        }
+      ],
+      "request": {
+        "group": "dotfma",
+        "methods": [
+          "scalar",
+          "simd-striped",
+          "simd-striped-2",
+          "simd-striped-4"
+        ],
+        "repeats": 1,
+        "sizes": [
+          17
+        ]
+      },
+      "operation_identity": {
+        "id": "dot-fma-f32",
+        "type": "float32",
+        "arithmetic_id": "float32-dot-fused-ordered-folds-v1",
+        "generator": "generated-dot-fma-float32-v1/balanced",
+        "parameters": "",
+        "reference": "scalar"
+      }
+    },
+    {
+      "operation": "sum",
+      "size": 17,
+      "bytes_per_input": 68,
+      "active_array_bytes": 72,
+      "input_fingerprint": "00504878028c110bf35d318db6b82b4d229cc2e7b5af453a6b697e2a187811c9",
+      "lanes": 4,
+      "completed_measurements": 4,
+      "expected_measurements": 4,
+      "recorded_at": "2026-12-14T01:26:49.184Z",
+      "series": [
+        {
+          "label": "Scalar",
+          "max_ns": 16.283935546875,
+          "measured": true,
+          "median_ns": 16.283935546875,
+          "method": "scalar",
+          "min_ns": 16.283935546875,
+          "output": {
+            "elements": 1,
+            "final_verified": true,
+            "fold": {
+              "NativeLanes": {
+                "Known": true,
+                "Value": 4
+              },
+              "OrderID": "left-to-right-f32/v1",
+              "TailID": "none",
+              "VectorAccumulators": 0
+            },
+            "scalar_bits": "0xc2080000",
+            "scalar_value": "-34"
+          },
+          "output_check": "actual scalar bits and method-specific reduction fold retained",
+          "repeats": [
+            {
+              "duration_ns": 68299776,
+              "iterations": 4194304,
+              "ns_per_batch": 16.283935546875
+            }
+          ],
+          "speedup_vs_scalar": 1,
+          "time_change_percent": 0,
+          "worker_policy": "serial"
+        },
+        {
+          "label": "SIMDStriped",
+          "max_ns": 30.18377685546875,
+          "measured": true,
+          "median_ns": 30.18377685546875,
+          "method": "simd-striped",
+          "min_ns": 30.18377685546875,
+          "output": {
+            "elements": 1,
+            "final_verified": true,
+            "fold": {
+              "NativeLanes": {
+                "Known": true,
+                "Value": 4
+              },
+              "OrderID": "striped-lane-fold-f32/v1",
+              "TailID": "scalar-after-lanes/v1",
+              "VectorAccumulators": 1
+            },
+            "scalar_bits": "0xc2080000",
+            "scalar_value": "-34"
+          },
+          "output_check": "actual scalar bits and method-specific reduction fold retained",
+          "repeats": [
+            {
+              "duration_ns": 126599936,
+              "iterations": 4194304,
+              "ns_per_batch": 30.18377685546875
+            }
+          ],
+          "speedup_vs_scalar": 0.5394929741512665,
+          "time_change_percent": 85.35922577549889,
+          "worker_policy": "serial"
+        },
+        {
+          "label": "SIMDStriped2",
+          "max_ns": 29.9215087890625,
+          "measured": true,
+          "median_ns": 29.9215087890625,
+          "method": "simd-striped-2",
+          "min_ns": 29.9215087890625,
+          "output": {
+            "elements": 1,
+            "final_verified": true,
+            "fold": {
+              "NativeLanes": {
+                "Known": true,
+                "Value": 4
+              },
+              "OrderID": "striped-2-accumulators-lane-fold-f32/v1",
+              "TailID": "scalar-after-lanes/v1",
+              "VectorAccumulators": 2
+            },
+            "scalar_bits": "0xc2080000",
+            "scalar_value": "-34"
+          },
+          "output_check": "actual scalar bits and method-specific reduction fold retained",
+          "repeats": [
+            {
+              "duration_ns": 125499904,
+              "iterations": 4194304,
+              "ns_per_batch": 29.9215087890625
+            }
+          ],
+          "speedup_vs_scalar": 0.5442217390062705,
+          "time_change_percent": 83.74863191352195,
+          "worker_policy": "serial"
+        },
+        {
+          "label": "SIMDStriped4",
+          "max_ns": 30.9705810546875,
+          "measured": true,
+          "median_ns": 30.9705810546875,
+          "method": "simd-striped-4",
+          "min_ns": 30.9705810546875,
+          "output": {
+            "elements": 1,
+            "final_verified": true,
+            "fold": {
+              "NativeLanes": {
+                "Known": true,
+                "Value": 4
+              },
+              "OrderID": "striped-4-accumulators-lane-fold-f32/v1",
+              "TailID": "scalar-after-lanes/v1",
+              "VectorAccumulators": 4
+            },
+            "scalar_bits": "0xc2080000",
+            "scalar_value": "-34"
+          },
+          "output_check": "actual scalar bits and method-specific reduction fold retained",
+          "repeats": [
+            {
+              "duration_ns": 129900032,
+              "iterations": 4194304,
+              "ns_per_batch": 30.9705810546875
+            }
+          ],
+          "speedup_vs_scalar": 0.5257872145866754,
+          "time_change_percent": 90.19100736142973,
+          "worker_policy": "serial"
+        }
+      ],
+      "request": {
+        "group": "sum",
+        "methods": [
+          "scalar",
+          "simd-striped",
+          "simd-striped-2",
+          "simd-striped-4"
+        ],
+        "repeats": 1,
+        "sizes": [
+          17
+        ]
+      },
+      "operation_identity": {
+        "id": "sum-f32",
+        "type": "float32",
+        "arithmetic_id": "float32-sum-ordered-folds-v1",
+        "generator": "generated-sum-float32-v1/balanced",
+        "parameters": "",
+        "reference": "scalar"
+      }
+    },
+    {
+      "operation": "addition64",
+      "size": 17,
+      "bytes_per_input": 136,
+      "active_array_bytes": 408,
+      "input_fingerprint": "16495b72c62db27aca07ff81e0422e3cffe60040174e9ef8ee115158793cbec8",
+      "lanes": 2,
+      "completed_measurements": 2,
+      "expected_measurements": 2,
+      "recorded_at": "2026-12-14T01:26:50.433Z",
+      "series": [
+        {
+          "label": "Scalar",
+          "max_ns": 32.520263671875,
+          "measured": true,
+          "median_ns": 32.520263671875,
+          "method": "scalar",
+          "min_ns": 32.520263671875,
+          "output": {
+            "elements": 17,
+            "final_verified": true,
+            "sha256": "a7ba43bdd230502f8955d5e311064fe9dbbd07b5ec64774c3a02805bc22c8824"
+          },
+          "output_check": "output matches reference on this generated fixture",
+          "repeats": [
+            {
+              "duration_ns": 136399872,
+              "iterations": 4194304,
+              "ns_per_batch": 32.520263671875
+            }
+          ],
+          "speedup_vs_scalar": 1,
+          "time_change_percent": 0,
+          "worker_policy": "serial"
+        },
+        {
+          "label": "SIMDPartial",
+          "max_ns": 85.06787109375,
+          "measured": true,
+          "median_ns": 85.06787109375,
+          "method": "simd-partial",
+          "min_ns": 85.06787109375,
+          "output": {
+            "elements": 17,
+            "final_verified": true,
+            "sha256": "a7ba43bdd230502f8955d5e311064fe9dbbd07b5ec64774c3a02805bc22c8824"
+          },
+          "output_check": "output matches reference on this generated fixture",
+          "repeats": [
+            {
+              "duration_ns": 89200128,
+              "iterations": 1048576,
+              "ns_per_batch": 85.06787109375
+            }
+          ],
+          "speedup_vs_scalar": 0.3822860881993353,
+          "time_change_percent": 161.5841985540866,
+          "worker_policy": "serial"
+        }
+      ],
+      "request": {
+        "group": "addition64",
+        "methods": [
+          "scalar",
+          "simd-partial"
+        ],
+        "repeats": 1,
+        "sizes": [
+          17
+        ]
+      },
+      "operation_identity": {
+        "id": "add-f64",
+        "type": "float64",
+        "arithmetic_id": "go-float64-add-v1",
+        "generator": "generated-addition-float64-v1",
+        "parameters": "",
+        "reference": "scalar"
+      }
+    },
+    {
+      "operation": "clmul64",
+      "size": 17,
+      "bytes_per_input": 136,
+      "active_array_bytes": 408,
+      "input_fingerprint": "22b20c3aaa98e2029b7acd1ba07c88adfdee39551a04e1c8ba761c293247cc6b",
+      "lanes": 2,
+      "completed_measurements": 2,
+      "expected_measurements": 2,
+      "recorded_at": "2026-12-14T01:26:51.167Z",
+      "series": [
+        {
+          "label": "Scalar",
+          "max_ns": 845.33984375,
+          "measured": true,
+          "median_ns": 845.33984375,
+          "method": "scalar",
+          "min_ns": 845.33984375,
+          "output": {
+            "elements": 17,
+            "final_verified": true,
+            "sha256": "e9b7b39c1e3e6cc1468e422601e88bc8b68e890ebfac8d956d9d14c5e77fd3d0"
+          },
+          "output_check": "output matches reference on this generated fixture",
+          "repeats": [
+            {
+              "duration_ns": 55400192,
+              "iterations": 65536,
+              "ns_per_batch": 845.33984375
+            }
+          ],
+          "speedup_vs_scalar": 1,
+          "time_change_percent": 0,
+          "worker_policy": "serial"
+        },
+        {
+          "label": "SIMDPartial",
+          "max_ns": 978.0859375,
+          "measured": true,
+          "median_ns": 978.0859375,
+          "method": "simd-partial",
+          "min_ns": 978.0859375,
+          "output": {
+            "elements": 17,
+            "final_verified": true,
+            "sha256": "e9b7b39c1e3e6cc1468e422601e88bc8b68e890ebfac8d956d9d14c5e77fd3d0"
+          },
+          "output_check": "output matches reference on this generated fixture",
+          "repeats": [
+            {
+              "duration_ns": 64099840,
+              "iterations": 65536,
+              "ns_per_batch": 978.0859375
+            }
+          ],
+          "speedup_vs_scalar": 0.8642797236311355,
+          "time_change_percent": 15.703281317147782,
+          "worker_policy": "serial"
+        }
+      ],
+      "request": {
+        "group": "clmul64",
+        "methods": [
+          "scalar",
+          "simd-partial"
+        ],
+        "repeats": 1,
+        "sizes": [
+          17
+        ]
+      },
+      "operation_identity": {
+        "id": "clmul-low64-u64",
+        "type": "uint64",
+        "arithmetic_id": "gf2-polynomial-product-mod-x64-v1",
+        "generator": "generated-clmul-uint64-v1",
+        "parameters": "",
+        "reference": "scalar"
+      }
+    },
+    {
+      "operation": "clamp",
+      "size": 17,
+      "bytes_per_input": 68,
+      "active_array_bytes": 136,
+      "input_fingerprint": "fea5ca228512d427cbfd908a5cd310e9fe053a6adf0776afe5667f2c9ade83a7",
+      "lanes": 4,
+      "completed_measurements": 3,
+      "expected_measurements": 3,
+      "recorded_at": "2026-12-14T01:26:51.666Z",
+      "series": [
+        {
+          "label": "Scalar",
+          "max_ns": 53.69189453125,
+          "measured": true,
+          "median_ns": 53.69189453125,
+          "method": "scalar",
+          "min_ns": 53.69189453125,
+          "output": {
+            "elements": 17,
+            "final_verified": true,
+            "sha256": "5435ced208f54cca629ee42149f757aab0ed44917253f2210936e2f5be8c2812"
+          },
+          "output_check": "output matches reference on this generated fixture",
+          "repeats": [
+            {
+              "duration_ns": 56300032,
+              "iterations": 1048576,
+              "ns_per_batch": 53.69189453125
+            }
+          ],
+          "speedup_vs_scalar": 1,
+          "time_change_percent": 0,
+          "worker_policy": "serial"
+        },
+        {
+          "label": "SIMDPartial",
+          "max_ns": 38.218505859375,
+          "measured": true,
+          "median_ns": 38.218505859375,
+          "method": "simd-partial",
+          "min_ns": 38.218505859375,
+          "output": {
+            "elements": 17,
+            "final_verified": true,
+            "sha256": "5435ced208f54cca629ee42149f757aab0ed44917253f2210936e2f5be8c2812"
+          },
+          "output_check": "output matches reference on this generated fixture",
+          "repeats": [
+            {
+              "duration_ns": 160300032,
+              "iterations": 4194304,
+              "ns_per_batch": 38.218505859375
+            }
+          ],
+          "speedup_vs_scalar": 1.4048663945369644,
+          "time_change_percent": -28.81885395731214,
+          "worker_policy": "serial"
+        },
+        {
+          "label": "SIMDMinMax",
+          "max_ns": 38.59991455078125,
+          "measured": true,
+          "median_ns": 38.59991455078125,
+          "method": "simd-minmax",
+          "min_ns": 38.59991455078125,
+          "output": {
+            "elements": 17,
+            "final_verified": true,
+            "sha256": "5435ced208f54cca629ee42149f757aab0ed44917253f2210936e2f5be8c2812"
+          },
+          "output_check": "output matches reference on this generated fixture",
+          "repeats": [
+            {
+              "duration_ns": 161899776,
+              "iterations": 4194304,
+              "ns_per_batch": 38.59991455078125
+            }
+          ],
+          "speedup_vs_scalar": 1.3909848028449403,
+          "time_change_percent": -28.108488464091813,
+          "worker_policy": "serial"
+        }
+      ],
+      "request": {
+        "group": "clamp",
+        "methods": [
+          "scalar",
+          "simd-partial",
+          "simd-minmax"
+        ],
+        "repeats": 1,
+        "sizes": [
+          17
+        ]
+      },
+      "operation_identity": {
+        "id": "clamp-f32",
+        "type": "float32",
+        "arithmetic_id": "float32-clamp-ordered-bits-v1",
+        "generator": "clamp-float32-v1/alternating",
+        "parameters": "lower=float32:0xbf800000;upper=float32:0x3f800000",
+        "reference": "scalar"
+      }
+    },
+    {
+      "operation": "predicatepack",
+      "size": 17,
+      "bytes_per_input": 68,
+      "active_array_bytes": 71,
+      "input_fingerprint": "34d120ba0df4966f95d2d9d41a291e0ad6a2dc7003c01e1bff3e6be64bfc7b48",
+      "lanes": 4,
+      "completed_measurements": 2,
+      "expected_measurements": 2,
+      "recorded_at": "2026-12-14T01:26:52.699Z",
+      "series": [
+        {
+          "label": "Scalar",
+          "max_ns": 41.0556640625,
+          "measured": true,
+          "median_ns": 41.0556640625,
+          "method": "scalar",
+          "min_ns": 41.0556640625,
+          "output": {
+            "elements": 3,
+            "final_verified": true,
+            "sha256": "1320eff0be4840c3b912ee598a698be76d1c53958a55d405679d20591caf90a0"
+          },
+          "output_check": "output matches reference on this generated fixture",
+          "repeats": [
+            {
+              "duration_ns": 172199936,
+              "iterations": 4194304,
+              "ns_per_batch": 41.0556640625
+            }
+          ],
+          "speedup_vs_scalar": 1,
+          "time_change_percent": 0,
+          "worker_policy": "serial"
+        },
+        {
+          "label": "SIMDPartial",
+          "max_ns": 74.6728515625,
+          "measured": true,
+          "median_ns": 74.6728515625,
+          "method": "simd-partial",
+          "min_ns": 74.6728515625,
+          "output": {
+            "elements": 3,
+            "final_verified": true,
+            "sha256": "1320eff0be4840c3b912ee598a698be76d1c53958a55d405679d20591caf90a0"
+          },
+          "output_check": "output matches reference on this generated fixture",
+          "repeats": [
+            {
+              "duration_ns": 78300160,
+              "iterations": 1048576,
+              "ns_per_batch": 74.6728515625
+            }
+          ],
+          "speedup_vs_scalar": 0.549807101288171,
+          "time_change_percent": 81.88197236031492,
+          "worker_policy": "serial"
+        }
+      ],
+      "request": {
+        "group": "predicatepack",
+        "methods": [
+          "scalar",
+          "simd-partial"
+        ],
+        "repeats": 1,
+        "sizes": [
+          17
+        ]
+      },
+      "operation_identity": {
+        "id": "predicate-gt-packed-f32",
+        "type": "float32",
+        "arithmetic_id": "float32-predicate-gt-packed-lsb0-v1",
+        "generator": "predicate-float32-v1/alternating",
+        "parameters": "threshold=float32:0x00000000",
+        "reference": "scalar"
+      }
+    },
+    {
+      "operation": "predicate",
+      "size": 17,
+      "bytes_per_input": 68,
+      "active_array_bytes": 85,
+      "input_fingerprint": "34d120ba0df4966f95d2d9d41a291e0ad6a2dc7003c01e1bff3e6be64bfc7b48",
+      "lanes": 4,
+      "completed_measurements": 2,
+      "expected_measurements": 2,
+      "recorded_at": "2026-12-14T01:26:53.533Z",
+      "series": [
+        {
+          "label": "Scalar",
+          "max_ns": 30.39837646484375,
+          "measured": true,
+          "median_ns": 30.39837646484375,
+          "method": "scalar",
+          "min_ns": 30.39837646484375,
+          "output": {
+            "elements": 17,
+            "final_verified": true,
+            "sha256": "c5cc84ece55dbc1dc1571cd316a4612dca5e90da7d9f5be17435c3a02b72c017"
+          },
+          "output_check": "output matches reference on this generated fixture",
+          "repeats": [
+            {
+              "duration_ns": 127500032,
+              "iterations": 4194304,
+              "ns_per_batch": 30.39837646484375
+            }
+          ],
+          "speedup_vs_scalar": 1,
+          "time_change_percent": 0,
+          "worker_policy": "serial"
+        },
+        {
+          "label": "SIMDPartial",
+          "max_ns": 63.80078125,
+          "measured": true,
+          "median_ns": 63.80078125,
+          "method": "simd-partial",
+          "min_ns": 63.80078125,
+          "output": {
+            "elements": 17,
+            "final_verified": true,
+            "sha256": "c5cc84ece55dbc1dc1571cd316a4612dca5e90da7d9f5be17435c3a02b72c017"
+          },
+          "output_check": "output matches reference on this generated fixture",
+          "repeats": [
+            {
+              "duration_ns": 66899968,
+              "iterations": 1048576,
+              "ns_per_batch": 63.80078125
+            }
+          ],
+          "speedup_vs_scalar": 0.476457746586665,
+          "time_change_percent": 109.88219987270278,
+          "worker_policy": "serial"
+        }
+      ],
+      "request": {
+        "group": "predicate",
+        "methods": [
+          "scalar",
+          "simd-partial"
+        ],
+        "repeats": 1,
+        "sizes": [
+          17
+        ]
+      },
+      "operation_identity": {
+        "id": "predicate-gt-f32",
+        "type": "float32",
+        "arithmetic_id": "float32-predicate-gt-uint8-01-v1",
+        "generator": "predicate-float32-v1/alternating",
+        "parameters": "threshold=float32:0x00000000",
+        "reference": "scalar"
+      }
+    },
+    {
+      "operation": "rangefilter",
+      "size": 17,
+      "bytes_per_input": 68,
+      "active_array_bytes": 136,
+      "input_fingerprint": "9dd68127c9d33b245b0dca89558f7aef9053a198b4b0834bbfb8a557fa518486",
+      "lanes": 4,
+      "completed_measurements": 2,
+      "expected_measurements": 2,
+      "recorded_at": "2026-12-14T01:26:54.250Z",
+      "series": [
+        {
+          "label": "Scalar",
+          "max_ns": 36.7879638671875,
+          "measured": true,
+          "median_ns": 36.7879638671875,
+          "method": "scalar",
+          "min_ns": 36.7879638671875,
+          "output": {
+            "elements": 17,
+            "final_verified": true,
+            "sha256": "1751ac12e70e15b4f76c16775cd329ae55973b612521dab2de828a5cdb6c8ab3"
+          },
+          "output_check": "output matches reference on this generated fixture",
+          "repeats": [
+            {
+              "duration_ns": 154299904,
+              "iterations": 4194304,
+              "ns_per_batch": 36.7879638671875
+            }
+          ],
+          "speedup_vs_scalar": 1,
+          "time_change_percent": 0,
+          "worker_policy": "serial"
+        },
+        {
+          "label": "SIMDPartial",
+          "max_ns": 36.07275390625,
+          "measured": true,
+          "median_ns": 36.07275390625,
+          "method": "simd-partial",
+          "min_ns": 36.07275390625,
+          "output": {
+            "elements": 17,
+            "final_verified": true,
+            "sha256": "1751ac12e70e15b4f76c16775cd329ae55973b612521dab2de828a5cdb6c8ab3"
+          },
+          "output_check": "output matches reference on this generated fixture",
+          "repeats": [
+            {
+              "duration_ns": 151300096,
+              "iterations": 4194304,
+              "ns_per_batch": 36.07275390625
+            }
+          ],
+          "speedup_vs_scalar": 1.0198268743993395,
+          "time_change_percent": -1.9441411966140951,
+          "worker_policy": "serial"
+        }
+      ],
+      "request": {
+        "group": "rangefilter",
+        "methods": [
+          "scalar",
+          "simd-partial"
+        ],
+        "repeats": 1,
+        "sizes": [
+          17
+        ]
+      },
+      "operation_identity": {
+        "id": "range-zero-f32",
+        "type": "float32",
+        "arithmetic_id": "float32-range-ordered-v1",
+        "generator": "predicate-float32-v1/alternating",
+        "parameters": "lower=float32:0xbf800000;upper=float32:0x3f800000",
+        "reference": "scalar"
+      }
+    },
+    {
+      "operation": "muladd",
+      "size": 17,
+      "bytes_per_input": 68,
+      "active_array_bytes": 272,
+      "input_fingerprint": "8ccee6b73cf6dda9e1b461393ec7cd9c9b4114060569b95f45b441e17630e6de",
+      "lanes": 4,
+      "completed_measurements": 2,
+      "expected_measurements": 2,
+      "recorded_at": "2026-12-14T01:26:55.166Z",
+      "series": [
+        {
+          "label": "Scalar",
+          "max_ns": 167.2744140625,
+          "measured": true,
+          "median_ns": 167.2744140625,
+          "method": "scalar",
+          "min_ns": 167.2744140625,
+          "output": {
+            "elements": 17,
+            "final_verified": true,
+            "sha256": "2445853ef6867732a5cc3b901eb6a9535629eefbb6c8716c3e1d6ea939b483c2"
+          },
+          "output_check": "output matches reference on this generated fixture",
+          "repeats": [
+            {
+              "duration_ns": 175399936,
+              "iterations": 1048576,
+              "ns_per_batch": 167.2744140625
+            }
+          ],
+          "speedup_vs_scalar": 1,
+          "time_change_percent": 0,
+          "worker_policy": "serial"
+        },
+        {
+          "label": "SIMDPartial",
+          "max_ns": 204.0859375,
+          "measured": true,
+          "median_ns": 204.0859375,
+          "method": "simd-partial",
+          "min_ns": 204.0859375,
+          "output": {
+            "elements": 17,
+            "final_verified": true,
+            "sha256": "2445853ef6867732a5cc3b901eb6a9535629eefbb6c8716c3e1d6ea939b483c2"
+          },
+          "output_check": "output matches reference on this generated fixture",
+          "repeats": [
+            {
+              "duration_ns": 53499904,
+              "iterations": 262144,
+              "ns_per_batch": 204.0859375
+            }
+          ],
+          "speedup_vs_scalar": 0.8196273398920492,
+          "time_change_percent": 22.006667094793013,
+          "worker_policy": "serial"
+        }
+      ],
+      "request": {
+        "group": "muladd",
+        "methods": [
+          "scalar",
+          "simd-partial"
+        ],
+        "repeats": 1,
+        "sizes": [
+          17
+        ]
+      },
+      "operation_identity": {
+        "id": "muladd-f32",
+        "type": "float32",
+        "arithmetic_id": "float32-muladd-fused-rne-v1",
+        "generator": "generated-muladd-float32-v1/balanced",
+        "parameters": "",
+        "reference": "scalar"
+      }
+    },
+    {
+      "operation": "threshold",
+      "size": 17,
+      "bytes_per_input": 68,
+      "active_array_bytes": 136,
+      "input_fingerprint": "34d120ba0df4966f95d2d9d41a291e0ad6a2dc7003c01e1bff3e6be64bfc7b48",
+      "lanes": 4,
+      "completed_measurements": 2,
+      "expected_measurements": 2,
+      "recorded_at": "2026-12-14T01:26:55.883Z",
+      "series": [
+        {
+          "label": "Scalar",
+          "max_ns": 44.56048583984375,
+          "measured": true,
+          "median_ns": 44.56048583984375,
+          "method": "scalar",
+          "min_ns": 44.56048583984375,
+          "output": {
+            "elements": 17,
+            "final_verified": true,
+            "sha256": "34d120ba0df4966f95d2d9d41a291e0ad6a2dc7003c01e1bff3e6be64bfc7b48"
+          },
+          "output_check": "output matches reference on this generated fixture",
+          "repeats": [
+            {
+              "duration_ns": 186900224,
+              "iterations": 4194304,
+              "ns_per_batch": 44.56048583984375
+            }
+          ],
+          "speedup_vs_scalar": 1,
+          "time_change_percent": 0,
+          "worker_policy": "serial"
+        },
+        {
+          "label": "SIMDPartial",
+          "max_ns": 33.4024658203125,
+          "measured": true,
+          "median_ns": 33.4024658203125,
+          "method": "simd-partial",
+          "min_ns": 33.4024658203125,
+          "output": {
+            "elements": 17,
+            "final_verified": true,
+            "sha256": "34d120ba0df4966f95d2d9d41a291e0ad6a2dc7003c01e1bff3e6be64bfc7b48"
+          },
+          "output_check": "output matches reference on this generated fixture",
+          "repeats": [
+            {
+              "duration_ns": 140100096,
+              "iterations": 4194304,
+              "ns_per_batch": 33.4024658203125
+            }
+          ],
+          "speedup_vs_scalar": 1.334047793942982,
+          "time_change_percent": -25.04016688604932,
+          "worker_policy": "serial"
+        }
+      ],
+      "request": {
+        "group": "threshold",
+        "methods": [
+          "scalar",
+          "simd-partial"
+        ],
+        "repeats": 1,
+        "sizes": [
+          17
+        ]
+      },
+      "operation_identity": {
+        "id": "threshold-zero-f32",
+        "type": "float32",
+        "arithmetic_id": "float32-threshold-ordered-v1",
+        "generator": "predicate-float32-v1/alternating",
+        "parameters": "threshold=float32:0x00000000",
+        "reference": "scalar"
+      }
+    },
+    {
+      "operation": "saturatingadd8",
+      "size": 17,
+      "bytes_per_input": 17,
+      "active_array_bytes": 51,
+      "input_fingerprint": "a22174c9449b3c9b81bfeeff993917cdfa5da3aff552c75218c218e8921ac1c0",
+      "lanes": 16,
+      "completed_measurements": 2,
+      "expected_measurements": 2,
+      "recorded_at": "2026-12-14T01:26:56.833Z",
+      "series": [
+        {
+          "label": "Scalar",
+          "max_ns": 33.0447998046875,
+          "measured": true,
+          "median_ns": 33.0447998046875,
+          "method": "scalar",
+          "min_ns": 33.0447998046875,
+          "output": {
+            "elements": 17,
+            "final_verified": true,
+            "sha256": "7c648b42510bacb5d6ae95c865607e3f1433ec1158a16cdfe0c92d0be04c58d8"
+          },
+          "output_check": "output matches reference on this generated fixture",
+          "repeats": [
+            {
+              "duration_ns": 138599936,
+              "iterations": 4194304,
+              "ns_per_batch": 33.0447998046875
+            }
+          ],
+          "speedup_vs_scalar": 1,
+          "time_change_percent": 0,
+          "worker_policy": "serial"
+        },
+        {
+          "label": "SIMDPartial",
+          "max_ns": 61.8935546875,
+          "measured": true,
+          "median_ns": 61.8935546875,
+          "method": "simd-partial",
+          "min_ns": 61.8935546875,
+          "output": {
+            "elements": 17,
+            "final_verified": true,
+            "sha256": "7c648b42510bacb5d6ae95c865607e3f1433ec1158a16cdfe0c92d0be04c58d8"
+          },
+          "output_check": "output matches reference on this generated fixture",
+          "repeats": [
+            {
+              "duration_ns": 64900096,
+              "iterations": 1048576,
+              "ns_per_batch": 61.8935546875
+            }
+          ],
+          "speedup_vs_scalar": 0.533897268811436,
+          "time_change_percent": 87.30195084649966,
+          "worker_policy": "serial"
+        }
+      ],
+      "request": {
+        "group": "saturatingadd8",
+        "methods": [
+          "scalar",
+          "simd-partial"
+        ],
+        "repeats": 1,
+        "sizes": [
+          17
+        ]
+      },
+      "operation_identity": {
+        "id": "add-sat-u8",
+        "type": "uint8",
+        "arithmetic_id": "uint8-add-saturate-255-v1",
+        "generator": "generated-saturating-add-uint8-v1",
+        "parameters": "",
+        "reference": "scalar"
+      }
+    },
+    {
+      "operation": "xorbits",
+      "size": 17,
+      "bytes_per_input": 68,
+      "active_array_bytes": 204,
+      "input_fingerprint": "266f263c8ecbbc6730337caea4286df177c21a44cdd3d92a17f05698b8d08520",
+      "lanes": 4,
+      "completed_measurements": 2,
+      "expected_measurements": 2,
+      "recorded_at": "2026-12-14T01:26:57.566Z",
+      "series": [
+        {
+          "label": "Scalar",
+          "max_ns": 40.50726318359375,
+          "measured": true,
+          "median_ns": 40.50726318359375,
+          "method": "scalar",
+          "min_ns": 40.50726318359375,
+          "output": {
+            "elements": 17,
+            "final_verified": true,
+            "sha256": "650a79bb2616aad5503a2be93e6a0c7a36d3e3e5830160e26cb17c076d28dca7"
+          },
+          "output_check": "output matches reference on this generated fixture",
+          "repeats": [
+            {
+              "duration_ns": 169899776,
+              "iterations": 4194304,
+              "ns_per_batch": 40.50726318359375
+            }
+          ],
+          "speedup_vs_scalar": 1,
+          "time_change_percent": 0,
+          "worker_policy": "serial"
+        },
+        {
+          "label": "SIMDPartial",
+          "max_ns": 55.980712890625,
+          "measured": true,
+          "median_ns": 55.980712890625,
+          "method": "simd-partial",
+          "min_ns": 55.980712890625,
+          "output": {
+            "elements": 17,
+            "final_verified": true,
+            "sha256": "650a79bb2616aad5503a2be93e6a0c7a36d3e3e5830160e26cb17c076d28dca7"
+          },
+          "output_check": "output matches reference on this generated fixture",
+          "repeats": [
+            {
+              "duration_ns": 58700032,
+              "iterations": 1048576,
+              "ns_per_batch": 55.980712890625
+            }
+          ],
+          "speedup_vs_scalar": 0.7235932000854787,
+          "time_change_percent": 38.19919809664729,
+          "worker_policy": "serial"
+        }
+      ],
+      "request": {
+        "group": "xorbits",
+        "methods": [
+          "scalar",
+          "simd-partial"
+        ],
+        "repeats": 1,
+        "sizes": [
+          17
+        ]
+      },
+      "operation_identity": {
+        "id": "xor-bits-f32",
+        "type": "float32",
+        "arithmetic_id": "float32-opaque-uint32-xor-v1",
+        "generator": "generated-xor-float32-bits-v1",
+        "parameters": "",
+        "reference": "scalar"
+      }
+    }
+  ]
+}

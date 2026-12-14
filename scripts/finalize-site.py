@@ -24,7 +24,7 @@ PAGES = {
     ),
     "browser/index.html": (
         "SIMD Lab · Browser WebAssembly demo",
-        "Compare scalar and SIMD addition in a WebAssembly worker running in your browser.",
+        "Compare 23 Go operations in your browser with configurable methods, array sizes and repeats using WebAssembly.",
     ),
     "privacy.html": (
         "Privacy · SIMD Lab",

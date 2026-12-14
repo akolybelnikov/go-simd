@@ -1,4 +1,4 @@
-"""Build the browser-only addition feasibility experiment into dist/browser-wasm."""
+"""Build the catalog-driven browser experiment into dist/browser-wasm."""
 import argparse
 import os
 from pathlib import Path

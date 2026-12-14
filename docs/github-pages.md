@@ -10,8 +10,9 @@ the visitor's CPU or report the build runner as the visitor's host. The sample
 shows its recorded measuring host. Full-catalog native benchmarks, other native
 saved captures and agent chat require the local Go app. The separate [experimental addition runner](https://akolybelnikov.github.io/go-simd/browser/)
 downloads Go WebAssembly and measures in a local browser worker. It supports
-seven small-to-large sizes, copy/AI handoff and Markdown/JSON downloads;
-it is not the full native catalog or a compatible native capture backend.
+all 23 operations, selectable methods, 1–50 repeats, seven small-to-large sizes,
+copy/AI handoff and Markdown/JSON downloads. Its v3 exports remain separate from
+native captures, and browser goroutines do not establish native multicore scaling.
 See [execution, sizes and limits](../examples/browserwasm/README.md).
 The static website does not connect
 to a loopback companion or request provider credentials.
@@ -77,7 +78,9 @@ $env:GOEXPERIMENT = 'simd'
 go build -trimpath -o bin/simdlab.exe ./cmd/simdlab
 python scripts/build-site.py --binary bin/simdlab.exe --output dist/site
 python scripts/build-browser-wasm.py --output dist/site/browser
+python scripts/test-browser-wasm.py --output dist/site/browser
 node --test examples/browserwasm/report.test.mjs
+python scripts/finalize-site.py --output dist/site
 node scripts/check-site.mjs dist/site
 python -m http.server 8080 --directory dist
 ```

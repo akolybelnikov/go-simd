@@ -1,147 +1,210 @@
-// Package browserbench implements the bounded browser-only addition experiment.
-// Its harness identity is intentionally separate from native lab captures.
 package browserbench
 
 import (
 	"fmt"
-	"math"
 	"runtime"
-	"simd"
 	"slices"
 	"time"
-
-	"github.com/akolybelnikov/go-simd/internal/addition"
 )
-
-const MaxSize = 4 * 1024 * 1024
-const Target = 50 * time.Millisecond
-const Repeats = 5
-
-var sink float32
 
 type Repeat struct {
 	Iterations int     `json:"iterations"`
 	DurationNS int64   `json:"duration_ns"`
 	NSPerBatch float64 `json:"ns_per_batch"`
 }
-
 type Series struct {
 	Method        string   `json:"method"`
 	Label         string   `json:"label"`
 	Repeats       []Repeat `json:"repeats"`
+	Measured      bool     `json:"measured"`
 	MedianNS      float64  `json:"median_ns"`
 	MinNS         float64  `json:"min_ns"`
 	MaxNS         float64  `json:"max_ns"`
 	TimeChangePct float64  `json:"time_change_percent"`
 	Speedup       float64  `json:"speedup_vs_scalar"`
+	Output        Output   `json:"output"`
+	OutputCheck   string   `json:"output_check"`
+	WorkerPolicy  string   `json:"worker_policy"`
 }
-
 type Result struct {
-	Backend          string   `json:"backend"`
-	Operation        string   `json:"operation"`
-	Size             int      `json:"size"`
-	BytesPerInput    int      `json:"bytes_per_input"`
-	ActiveArrayBytes int      `json:"active_array_bytes"`
-	LogicalWorkBytes int      `json:"logical_work_bytes_per_call"`
-	TargetMS         int64    `json:"target_ms_per_repeat"`
-	RepeatCount      int      `json:"repeats_per_method"`
-	GoVersion        string   `json:"go_version"`
-	Platform         string   `json:"platform"`
-	VectorBits       int      `json:"vector_bits"`
-	Lanes            int      `json:"float32_lanes"`
-	Emulated         bool     `json:"simd_emulated"`
-	Correctness      string   `json:"correctness"`
-	Winner           string   `json:"lowest_median_method"`
-	Series           []Series `json:"series"`
-	Caveats          []string `json:"caveats"`
+	Runtime
+	Backend          string    `json:"backend"`
+	Operation        string    `json:"operation"`
+	Descriptor       Operation `json:"descriptor"`
+	Size             int       `json:"size"`
+	BytesPerInput    int64     `json:"bytes_per_input"`
+	ActiveArrayBytes int64     `json:"active_array_bytes"`
+	LogicalWorkBytes int64     `json:"logical_work_bytes_per_call"`
+	InputFingerprint string    `json:"input_fingerprint"`
+	TargetMS         int64     `json:"target_ms_per_repeat"`
+	RepeatCount      int       `json:"repeats_per_method"`
+	Completed        int       `json:"completed_measurements"`
+	Expected         int       `json:"expected_measurements"`
+	Status           string    `json:"status"`
+	Phase            string    `json:"phase"`
+	CurrentMethod    string    `json:"current_method"`
+	Correctness      string    `json:"correctness"`
+	Winner           string    `json:"lowest_median_method"`
+	Series           []Series  `json:"series"`
+	Caveats          []string  `json:"caveats"`
 }
 
-// Compare validates and warms every method before calibration. The target is
-// bounded; calibration caps iterations, and worker termination supplies cancel.
-func Compare(size int, target time.Duration) (Result, error) {
-	if size < 1 || size > MaxSize {
-		return Result{}, fmt.Errorf("choose 1 to %d values per input array", MaxSize)
+// Run prepares one operation/size. Progress snapshots retain completed samples
+// outside the timed region, allowing worker termination without losing them.
+func Run(request Request, target time.Duration, observe func(Result)) (r Result, err error) {
+	op, methods, err := resolve(request)
+	if err != nil {
+		return r, err
 	}
 	if target < time.Millisecond || target > 100*time.Millisecond {
-		return Result{}, fmt.Errorf("sample target must be between 1 and 100 ms")
+		return r, fmt.Errorf("sample target must be between 1 and 100 ms")
 	}
-	a, b, out := make([]float32, size), make([]float32, size), make([]float32, size)
-	for i := range a {
-		a[i], b[i] = float32(i%17-8)/4, float32(i%13-6)/8
+	work, err := op.LogicalBytes(request.Size)
+	if err != nil {
+		return r, err
 	}
-	methods := []func([]float32, []float32, []float32) error{
-		addition.AddScalar, addition.AddSIMD, addition.AddSIMDVectorTail,
+	r = Result{Runtime: runtimeFor(op.TypeID), Backend: "browser-wasm-calibrated/v3", Operation: op.Group, Descriptor: describe(op), Size: request.Size, BytesPerInput: int64(request.Size) * op.Inputs[0].ElementBytes, ActiveArrayBytes: work, LogicalWorkBytes: work, TargetMS: target.Milliseconds(), RepeatCount: request.Repeats, Expected: len(methods) * request.Repeats, Status: "running", Phase: "preflight", Correctness: "Kernel preflight and output evidence; exact-contract outputs checked against reference. Reduction fold differences are retained.", Caveats: []string{
+		"Browser harness v3 uses registered fixtures and bindings; do not merge these timings with native captures or older browser harnesses.",
+		"Allocation, input/output hashing, warmup, calibration and progress messages are outside timing. Timed calls include dispatch, validation and kernel work.",
+		"Logical bytes are effective input/output accounting, not measured DRAM traffic. Workspace, runtime and retained browser results add memory overhead.",
+		"Browser scheduling, JIT, timers, thermal state and repeated-array reuse affect timings. Repeats within one run do not establish significance.",
+		"Zero elapsed duration means below timer precision, not free work. A zero median has no speedup or lowest-median ranking.",
+		"Arithmetic consistency checks allow unspecified NaN payloads; actual output bits/digests are retained. Exact copies and bit-preserving operations still require exact bits.",
+		"This WebAssembly runner uses one worker; goroutine-based methods do not establish native multicore scaling. FMA/carryless paths may use software.",
+	}}
+	if request.Repeats < 3 {
+		r.Caveats = append(r.Caveats, "Fewer than three repeats: variability information is especially limited.")
 	}
-	rows := []Series{
-		{Method: "Scalar", Label: "Ordinary loop"},
-		{Method: "SIMDPartial", Label: "SIMD · partial-vector loads/stores"},
-		{Method: "SIMDTail", Label: "SIMD · full vectors + scalar tail"},
-	}
-	for _, method := range methods {
-		if err := method(a, b, out); err != nil {
-			return Result{}, err
+	defer func() {
+		if err != nil {
+			r.Status = "failed"
 		}
-		for i, value := range out {
-			if math.Float32bits(value) != math.Float32bits(a[i]+b[i]) {
-				return Result{}, fmt.Errorf("addition output mismatch at value %d", i)
+	}()
+	f, err := makeFixture(op, request.Size)
+	if err != nil {
+		return r, err
+	}
+	r.InputFingerprint = f.fingerprint
+	bound := make([]boundMethod, len(methods))
+	for i, m := range methods {
+		b, e := f.bind(m)
+		if e != nil {
+			return r, e
+		}
+		bound[i] = b
+		if e = b.once(); e != nil {
+			return r, e
+		}
+		evidence := b.output()
+		check := "output matches reference on this generated fixture"
+		if i > 0 && evidence.SHA256 != r.Series[0].Output.SHA256 {
+			check = "output differs from reference; consult the numerical policy"
+		}
+		if op.ScalarResult() {
+			check = "actual scalar bits and method-specific reduction fold retained"
+		}
+		if i > 0 && exactReference(op) && evidence.consistency != r.Series[0].Output.consistency {
+			return r, fmt.Errorf("%s output failed exact reference check", m.Descriptor.ID)
+		}
+		r.Series = append(r.Series, Series{Method: m.Descriptor.ID, Label: m.Descriptor.Label, Repeats: []Repeat{}, Output: evidence, OutputCheck: check, WorkerPolicy: string(m.Descriptor.Workers)})
+		for warm := 0; warm < 3; warm++ {
+			if e = b.once(); e != nil {
+				return r, e
 			}
 		}
-		for i := 0; i < 3; i++ {
-			_ = method(a, b, out)
-		}
 	}
-	// Fixture allocation, correctness checks and this collection are not timed.
+	// This explicit collection and the fixtures are outside all samples.
 	runtime.GC()
-	measure := func(method int, iterations int) Repeat {
-		fn := methods[method]
-		start := time.Now()
-		for i := 0; i < iterations; i++ {
-			_ = fn(a, b, out)
+	publish := func() {
+		if observe != nil {
+			snapshot := r
+			snapshot.Series = slices.Clone(r.Series)
+			for i := range snapshot.Series {
+				snapshot.Series[i].Repeats = slices.Clone(r.Series[i].Repeats)
+			}
+			observe(snapshot)
 		}
-		elapsed := time.Since(start).Nanoseconds()
-		// Observe outside timing, avoiding the old per-call modulo and sink write.
-		sink = out[len(out)-1]
-		return Repeat{iterations, elapsed, float64(elapsed) / float64(iterations)}
 	}
-	iterations := make([]int, len(methods))
-	for method := range methods {
-		iterations[method] = 1
+	iterations := make([]int, len(bound))
+	r.Phase = "calibrating"
+	for i, b := range bound {
+		r.CurrentMethod = r.Series[i].Label
+		publish()
+		iterations[i] = 1
 		for {
-			sample := measure(method, iterations[method])
-			if sample.DurationNS >= target.Nanoseconds() || iterations[method] >= 1<<22 {
+			sample, e := measure(b, iterations[i])
+			if e != nil {
+				return r, e
+			}
+			if sample.DurationNS >= target.Nanoseconds() || iterations[i] >= 1<<22 {
 				break
 			}
-			iterations[method] = min(iterations[method]*4, 1<<22)
+			iterations[i] = min(iterations[i]*4, 1<<22)
 		}
 	}
-	for repeat := 0; repeat < Repeats; repeat++ {
-		// Rotate the first method instead of always running scalar first.
-		for offset := range methods {
-			method := (repeat + offset) % len(methods)
-			rows[method].Repeats = append(rows[method].Repeats, measure(method, iterations[method]))
+	r.Phase = "measuring"
+	for repeat := 0; repeat < request.Repeats; repeat++ {
+		for offset := range bound {
+			i := (repeat + offset) % len(bound)
+			r.CurrentMethod = r.Series[i].Label
+			sample, e := measure(bound[i], iterations[i])
+			if e != nil {
+				return r, e
+			}
+			row := &r.Series[i]
+			row.Repeats = append(row.Repeats, sample)
+			summarize(row)
+			r.Completed++
+			if repeat == request.Repeats-1 {
+				last := bound[i].output()
+				if last.consistency != row.Output.consistency {
+					return r, fmt.Errorf("%s output changed during repeated calls", row.Method)
+				}
+				last.FinalVerified = true
+				row.Output = last
+			}
+			r.Winner = compareMedians(r.Series)
+			publish()
 		}
 	}
-	for i := range rows {
-		summarize(&rows[i])
+	r.Status = "complete"
+	r.Phase = "complete"
+	r.CurrentMethod = ""
+	return r, nil
+}
+func measure(b boundMethod, n int) (Repeat, error) {
+	var value float32
+	var err error
+	start := time.Now()
+	switch {
+	case b.checked != nil:
+		for i := 0; i < n; i++ {
+			value, err = b.checked()
+			if err != nil {
+				break
+			}
+		}
+	case b.reduce != nil:
+		for i := 0; i < n; i++ {
+			value = b.reduce()
+		}
+	default:
+		for i := 0; i < n; i++ {
+			err = b.run()
+			if err != nil {
+				break
+			}
+		}
 	}
-	winner := compareMedians(rows)
-	var vector simd.Float32s
-	return Result{
-		Backend: "browser-wasm-calibrated/v2", Operation: "addition", Size: size,
-		BytesPerInput: 4 * size, ActiveArrayBytes: 12 * size, LogicalWorkBytes: 12 * size,
-		TargetMS: target.Milliseconds(), RepeatCount: Repeats, GoVersion: runtime.Version(),
-		Platform: runtime.GOOS + "/" + runtime.GOARCH, VectorBits: simd.VectorBitSize(),
-		Lanes: vector.Len(), Emulated: simd.Emulated(), Winner: winner, Series: rows,
-		Correctness: "Exact output bits checked for all three methods on this generated fixture before timing.",
-		Caveats: []string{
-			"This browser-only harness is separate from native lab captures and the earlier fixed-iteration WASM prototype.",
-			"Warmup/calibration are excluded; timed calls include Go dispatch and kernel validation. Repeated arrays may benefit from caches.",
-			"Logical work bytes are two input reads plus an output write, not a measured DRAM-traffic count.",
-			"Browser scheduling, coarse timers, JIT, background work and thermal state can change timings. Five repeats do not establish significance.",
-			"A zero elapsed duration means below timer precision, not free work. A zero median has no speedup or lowest-median ranking.",
-			"SIMD processes multiple values per vector; these methods are serial and do not demonstrate multiple CPU cores.",
-		},
-	}, nil
+	elapsed := time.Since(start).Nanoseconds()
+	if err != nil {
+		return Repeat{}, err
+	}
+	if b.reduce != nil || b.checked != nil {
+		b.f.scalar = value
+	}
+	runtime.KeepAlive(b.f)
+	return Repeat{n, elapsed, float64(elapsed) / float64(n)}, nil
 }
 
 func compareMedians(rows []Series) string {
@@ -149,6 +212,7 @@ func compareMedians(rows []Series) string {
 	winner := rows[0].Method
 	available := true
 	for i := range rows {
+		rows[i].Speedup, rows[i].TimeChangePct = 0, 0
 		if rows[i].MedianNS <= 0 {
 			available = false
 		}
@@ -165,13 +229,16 @@ func compareMedians(rows []Series) string {
 	}
 	return winner
 }
-
 func summarize(row *Series) {
 	values := make([]float64, len(row.Repeats))
-	for i, repeat := range row.Repeats {
-		values[i] = repeat.NSPerBatch
+	for i, s := range row.Repeats {
+		values[i] = s.NSPerBatch
 	}
 	slices.Sort(values)
+	row.Measured = len(values) > 0
+	if !row.Measured {
+		return
+	}
 	row.MinNS, row.MaxNS = values[0], values[len(values)-1]
 	row.MedianNS = values[len(values)/2]
 	if len(values)%2 == 0 {
