@@ -7,7 +7,7 @@ const evidence = { schema: "go-simd.browser-qualification/v1", environment: "Iso
 test.afterAll(async ({ browser }) => {
   await mkdir(destination, { recursive: true });
   await writeFile(new URL("evidence.json", destination), JSON.stringify({ ...evidence, browser: process.env.SIMDLAB_TEST_BROWSER || "chrome", version: browser.version() }, null, 2));
-  console.log("QUALIFICATION_SUMMARY " + JSON.stringify({browser:process.env.SIMDLAB_TEST_BROWSER||"chrome",version:browser.version(),operations:evidence.runs.length,measurements:evidence.runs.flatMap(e=>e.results.flatMap(r=>r.series.flatMap(s=>s.repeats))).length,max_wasm_bytes:Math.max(0,...evidence.runs.flatMap(e=>e.results.map(r=>r.engine?.linear_memory_bytes||0))),startup_ms:evidence.runs[0]?.results[0]?.engine?.startup_ms,module_bytes:evidence.runs[0]?.results[0]?.engine?.module_bytes,diagnostics:evidence.diagnostics,sweep_sizes:evidence.sweep?.results.length,parallel_methods:evidence.parallel?.results[0]?.series.length}));
+  console.log("QUALIFICATION_SUMMARY " + JSON.stringify({browser:process.env.SIMDLAB_TEST_BROWSER||"chrome",version:browser.version(),operations:new Set(evidence.runs.map(e=>e.requested.group)).size,runs:evidence.runs.length,measurements:evidence.runs.flatMap(e=>e.results.flatMap(r=>r.series.flatMap(s=>s.repeats))).length,max_wasm_bytes:Math.max(0,...evidence.runs.flatMap(e=>e.results.map(r=>r.engine?.linear_memory_bytes||0))),startup_ms:evidence.runs[0]?.results[0]?.engine?.startup_ms,module_bytes:evidence.runs[0]?.results[0]?.engine?.module_bytes,diagnostics:evidence.diagnostics,sweep_sizes:evidence.sweep?.results.length,parallel_methods:evidence.parallel?.results[0]?.series.length}));
 });
 async function open(page) {
   await page.goto("browser/?group=addition");
