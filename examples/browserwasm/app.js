@@ -1,10 +1,13 @@
-import { integer, timeText, bytesText, ratioText, changeText, reportText, aiText } from "./report.mjs?v=3";
+import { integer, timeText, bytesText, ratioText, changeText, reportText, aiText } from "./report.mjs?v=4";
+import { parseExperiment, maxEvidenceBytes } from "./evidence.mjs?v=4";
 
 const byID = (id) => document.getElementById(id);
 const sizes = [16, 64, 1024, 16384, 262144, 1048576, 4194304];
 let worker, catalog, activeID, activeConfig;
 let epoch = 0, sequence = 0, ready = false, busy = false;
 let queue = [], results = [], runStatus = "empty", recordedAt, runError = "";
+let imported = false, importPending = false, watchdog;
+const startupLimit = 30000, progressLimit = 60000;
 const operation = () => catalog?.operations.find((op) => op.group === byID("operation").value);
 const selectedMethods = () => [...document.querySelectorAll('#methods input:checked')].map((node) => node.value);
 const hasSamples = () => results.some((result) => result.completed_measurements > 0);
@@ -13,22 +16,26 @@ function status(text, error = false) { byID("status").textContent = text; byID("
 function controls() {
   byID("operation").disabled = byID("size").disabled = byID("repeats").disabled = !ready || busy;
   byID("methods").disabled = !ready || busy;
-  byID("run").disabled = byID("sweep").disabled = !ready || busy || !operation() || selectedMethods().length < 2;
+  byID("run").disabled = byID("sweep").disabled = !ready || busy || importPending || !operation() || selectedMethods().length < 2;
+  byID("open").disabled = !catalog || busy || importPending;
   byID("cancel").hidden = !busy;
   document.querySelectorAll("[data-size]").forEach((button) => { button.disabled = !ready || busy; });
   for (const id of ["copy", "copy-ai", "markdown", "json"]) byID(id).disabled = !hasSamples();
 }
+function watch(ms, message) { clearTimeout(watchdog); watchdog = setTimeout(() => fail(message), ms); }
 function boot(readyMessage = "Ready. Choose an operation, size and repeats, then Run.") {
   worker?.terminate();
   const version = ++epoch;
   ready = false; byID("restart").hidden = true; controls();
-  worker = new Worker("worker.js?v=3");
+  worker = new Worker("worker.js?v=4");
+  watch(startupLimit, "The browser engine did not start within 30 seconds. Check your connection, then reload the engine.");
   worker.onmessage = ({ data }) => {
     if (version !== epoch) return;
     if (data.kind === "ready") {
       if (data.catalog?.protocol !== 3) { fail("Browser protocol changed. Reload this page."); return; }
       const initial = !catalog;
-      catalog = data.catalog; ready = true;
+      clearTimeout(watchdog); catalog = data.catalog; ready = true;
+      if (data.engine) byID("resources").textContent = `Engine ready: ${bytesText(data.engine.module_bytes)} download before compression; ${Math.round(data.engine.startup_ms)} ms startup including download/compile; ${bytesText(data.engine.linear_memory_bytes)} WebAssembly memory reserved. This is setup evidence, not kernel timing.`;
       if (!results.length) byID("engine").textContent = "Engine ready. Actual execution paths and type-specific lanes are recorded with each run.";
       if (initial) {
         byID("operation").replaceChildren(new Option("Choose an operation", ""), ...catalog.operations.toSorted((a, b) => a.title.localeCompare(b.title)).map((op) => new Option(`${op.title} · ${op.type}`, op.group)));
@@ -46,25 +53,29 @@ function boot(readyMessage = "Ready. Choose an operation, size and repeats, then
     storeResult(data.result);
     const r = data.result;
     if (data.kind === "progress") {
+      watch(progressLimit, "No progress for 60 seconds. The worker was stopped; completed measurements remain available. Reload the engine to try a smaller input.");
       const completed = results.reduce((sum, item) => sum + item.completed_measurements, 0);
       const expected = activeConfig.sizes.length * activeConfig.methods.length * activeConfig.repeats;
       status(`${r.phase === "calibrating" ? "Calibrating" : "Measuring"} ${r.descriptor.title} · ${integer.format(r.size)} values · ${r.current_method} · ${completed}/${expected} measurements retained…`);
     } else if (data.kind === "complete") {
       if (queue.length) next();
-      else { busy = false; runStatus = "complete"; render(); status("Finished. Every selected method and repeat is retained, whether faster or slower."); controls(); }
+      else { clearTimeout(watchdog); busy = false; runStatus = "complete"; render(); status("Finished. Every selected method and repeat is retained, whether faster or slower."); controls(); }
     }
   };
   worker.onerror = () => { if (version === epoch) fail("The browser worker stopped. Reload the engine or refresh the page."); };
 }
 function markPartial(state) { for (const r of results) if (r.status !== "complete") { r.status = state; r.phase = state; } }
 function fail(message) {
-  worker?.terminate(); busy = ready = false; queue = []; runStatus = "failed";
-  runError = message || "The experiment failed.";
-  markPartial("failed"); render(); status(runError, true); byID("restart").hidden = false; controls();
+  clearTimeout(watchdog);
+  worker?.terminate(); busy = ready = false; queue = [];
+  const failure = message || "The experiment failed.";
+  if (!imported) { runStatus = "failed"; runError = failure; markPartial("failed"); }
+  render(); status(failure, true); byID("restart").hidden = false; controls();
 }
 function storeResult(result) {
   result.recorded_at = recordedAt; result.browser = navigator.userAgent;
   results = [...results.filter((r) => r.size !== result.size), result].sort((a, b) => a.size - b.size);
+  if (result.engine) byID("resources").textContent = `WebAssembly memory reserved after this observation: ${bytesText(result.engine.linear_memory_bytes)} (512 MiB limit). Includes runtime/workspace; active array sizes are listed separately. Startup: ${Math.round(result.engine.startup_ms)} ms including download/compile.`;
   render();
 }
 function chooseOperation() {
@@ -91,21 +102,24 @@ function sizeHint() {
   byID("size-hint").textContent = `${integer.format(n)} ${op.type} values = ${bytesText(n * op.inputs[0].element_bytes)} per input; ${bytesText(active)} across inputs and output, plus runtime/workspace overhead.`;
 }
 function start(sweep) {
-  if (!ready || busy || !operation()) return;
+  if (!ready || busy || importPending || !operation()) return;
   const size = Number(byID("size").value), repeats = Number(byID("repeats").value), methods = selectedMethods();
   if (!sweep && (!Number.isInteger(size) || size < 1 || size > catalog.max_size)) { status("Choose 1 to 4,194,304 whole values per input.", true); return; }
   if (!Number.isInteger(repeats) || repeats < 1 || repeats > catalog.max_repeats) { status(`Choose 1 to ${catalog.max_repeats} whole repeats per method.`, true); return; }
   if (methods.length < 2) { status("Select at least one comparison method alongside the reference.", true); return; }
   activeConfig = { group: operation().group, methods, repeats, sizes: sweep ? [...sizes] : [size] };
-  results = []; queue = [...activeConfig.sizes]; recordedAt = new Date().toISOString(); runStatus = "running"; runError = ""; busy = true;
+  results = []; queue = [...activeConfig.sizes]; recordedAt = new Date().toISOString(); runStatus = "running"; runError = ""; imported = false; busy = true;
+  byID("open-status").textContent = "";
   render(); controls(); next();
 }
 function next() {
   const size = queue.shift(); activeID = `${epoch}:${++sequence}`;
   status(`Preparing ${operation().title} · ${integer.format(size)} values…`);
+  watch(progressLimit, "No progress for 60 seconds. The worker was stopped; completed measurements remain available. Reload the engine to try a smaller input.");
   worker.postMessage({ id: activeID, request: { group: activeConfig.group, methods: activeConfig.methods, size, repeats: activeConfig.repeats } });
 }
 function stop(message = "Stopped. Completed measurements remain available to copy or download.") {
+  clearTimeout(watchdog);
   busy = false; queue = []; runStatus = "cancelled"; markPartial("cancelled"); render();
   boot(message + " Engine ready again."); status(message);
 }
@@ -122,13 +136,32 @@ function render() {
   const first = results[0], completed = results.reduce((sum, r) => sum + r.completed_measurements, 0);
   byID("result-count").textContent = first ? `${results.length}/${activeConfig.sizes.length} sizes · ${completed} retained measurements · ${runStatus}` : "No measurements yet";
   byID("summary").textContent = first ? `${first.descriptor.title} · ${first.descriptor.type} · ${first.series.length} methods · ${first.repeats_per_method} requested repeats/method/size. Compare observed medians and ranges; every outcome is retained.` : "Choose an operation and Run. Each new experiment replaces the displayed results; copy or download results you want to keep.";
+  byID("provenance").textContent = imported ? "Opened saved evidence. Timings and browser/Go identities belong to the recorded run, not this device. Structural checks passed; the file's authorship and claimed output checks are not authenticated. No benchmark was started. Starting a new run replaces these results." : "Measurements below come from this tab's current experiment. Copy or download before starting another run.";
   byID("copy-text").value = reportText(results, activeConfig, runStatus, runError);
-  byID("raw").value = first ? JSON.stringify({ schema: "go-simd.browser-experiment/v3", requested: activeConfig, status: runStatus, error: runError || undefined, results }, null, 2) : "";
+  byID("raw").value = first ? JSON.stringify({ schema: "go-simd.browser-experiment/v3", requested: activeConfig, status: runStatus, error: runError || undefined, source: imported ? "imported-file" : "this-tab", results }, null, 2) : "";
   if (first) {
     const path = ["affinefma", "dotfma", "muladd"].includes(first.operation) ? ` · FMA: ${first.fma_path}` : first.operation === "clmul64" ? ` · carryless hardware: ${first.carryless_hardware} (${first.carryless_path})` : "";
     byID("engine").textContent = `${first.go_version} · ${first.platform} · ${first.vector_bits}-bit vectors (${first.lanes} ${first.descriptor.type} lanes) · SIMD emulated: ${first.simd_emulated} · GOMAXPROCS ${first.gomaxprocs}${path}.`;
   }
   drawPlot(); controls();
+}
+async function openSaved() {
+  const file = byID("open").files[0];
+  if (!file || busy || !catalog) return;
+  importPending = true; controls();
+  try {
+    if (file.size > maxEvidenceBytes) throw new Error("Choose a browser JSON export no larger than 8 MiB.");
+    const saved = parseExperiment(await file.text(), catalog);
+    if (busy) throw new Error("Wait until the current experiment stops before opening evidence.");
+    activeConfig = saved.requested; results = saved.results.toSorted((a, b) => a.size - b.size);
+    byID("operation").value = activeConfig.group; chooseOperation();
+    for (const box of byID("methods").querySelectorAll("input")) box.checked = activeConfig.methods.includes(box.value);
+    byID("size").value = activeConfig.sizes[0]; byID("repeats").value = activeConfig.repeats; sizeHint();
+    runStatus = saved.status; runError = saved.error || ""; imported = true; render();
+    byID("open-status").textContent = `Opened ${file.name}. Recorded status: ${runStatus}; no benchmark started.`;
+    byID("results-title").focus();
+  } catch (error) { byID("open-status").textContent = "Could not open this evidence. " + error.message; }
+  finally { importPending = false; byID("open").value = ""; controls(); }
 }
 function drawPlot() {
   const node = byID("plot"); node.hidden = byID("plot-caption").hidden = results.length < 2;
@@ -171,6 +204,7 @@ byID("run").onclick = () => start(false); byID("sweep").onclick = () => start(tr
 byID("cancel").onclick = () => stop(); byID("restart").onclick = () => boot();
 byID("copy").onclick = () => copy(false); byID("copy-ai").onclick = () => copy(true);
 byID("markdown").onclick = () => download(false); byID("json").onclick = () => download(true);
+byID("open").onchange = openSaved;
 document.querySelectorAll("[data-size]").forEach((button) => { button.onclick = () => { byID("size").value = button.dataset.size; sizeHint(); }; });
 document.addEventListener("visibilitychange", () => { if (document.hidden && busy) stop("Stopped because this tab became hidden. Completed measurements are retained; keep the tab visible while measuring."); });
 boot();

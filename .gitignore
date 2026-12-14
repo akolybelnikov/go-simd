@@ -36,6 +36,11 @@ Thumbs.db
 # Local requirements and implementation tracking
 /.ai/
 
+# Browser qualification dependencies and transient reports
+/tests/browser/node_modules/
+/tests/browser/playwright-report/
+/tests/browser/test-results/
+
 # Local project management and evaluation records
 /docs/features/
 /docs/migration/

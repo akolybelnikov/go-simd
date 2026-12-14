@@ -5,6 +5,11 @@ product roadmap phases; M0 is the architecture behavior-freeze milestone.
 
 ## Unreleased
 
+- Reopen validated browser v3 JSON exports locally, preserving runtime provenance
+  and partial/failed states. Keep browser evidence separate from native captures.
+  Add module integrity/download, startup/progress and reserved-memory budgets;
+  require Chrome/Edge/Firefox functional qualification before Pages deployment.
+
 - Explain SIMD, expected outputs and the fastest browser experiment on the
   public homepage; distinguish the saved 64-value example from a new run.
   Clarify account-dependent Copilot access for repository visitors and the

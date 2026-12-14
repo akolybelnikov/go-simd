@@ -9,6 +9,7 @@ on:
       - "docs/wiki/**"
       - "site/**"
       - "examples/browserwasm/**"
+      - "tests/browser/**"
       - "scripts/build-browser-wasm.py"
       - "scripts/test-browser-wasm.py"
       - "scripts/check-browser-wasm.mjs"
@@ -30,6 +31,7 @@ on:
       - "docs/wiki/**"
       - "site/**"
       - "examples/browserwasm/**"
+      - "tests/browser/**"
       - "scripts/build-browser-wasm.py"
       - "scripts/test-browser-wasm.py"
       - "scripts/check-browser-wasm.mjs"
@@ -81,7 +83,7 @@ jobs:
         env:
           SIMDLAB_GA_MEASUREMENT_ID: ${{ vars.GA_MEASUREMENT_ID }}
         run: python scripts/finalize-site.py --output dist/site
-      - run: node --test examples/browserwasm/report.test.mjs scripts/analytics.test.mjs
+      - run: node --test examples/browserwasm/*.test.mjs scripts/analytics.test.mjs
       - name: Verify static site
         env:
           SIMDLAB_GA_MEASUREMENT_ID: ${{ vars.GA_MEASUREMENT_ID }}
@@ -89,10 +91,51 @@ jobs:
       - uses: actions/upload-pages-artifact@v4
         with:
           path: dist/site
+      - uses: actions/upload-artifact@v4
+        with:
+          name: browser-test-site
+          path: dist/site
+          retention-days: 7
+
+  browser-qualification:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chrome, msedge, firefox]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v4
+        with:
+          name: browser-test-site
+          path: dist/site
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+        working-directory: tests/browser
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+        working-directory: tests/browser
+      - name: Qualify browser runtime and evidence
+        run: xvfb-run -a npm test
+        working-directory: tests/browser
+        env:
+          SIMDLAB_TEST_BROWSER: ${{ matrix.browser }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: browser-evidence-${{ matrix.browser }}
+          path: artifacts/browser-qualification
+          retention-days: 30
 
   deploy:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-    needs: build
+    needs: [build, browser-qualification]
     runs-on: ubuntu-latest
     permissions:
       pages: write

@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>SIMD Lab · Small to large in your browser</title>
-  <link rel="stylesheet" href="style.css?v=3">
-  <script type="module" src="app.js?v=3"></script>
+  <link rel="stylesheet" href="style.css?v=4">
+  <script type="module" src="app.js?v=4"></script>
 </head>
 <body>
 <header><a href="../">SIMD Lab</a><span>Experimental browser runner · 23 operations</span></header>
@@ -50,9 +50,19 @@
     </div>
     <p id="status" role="status">Downloading the Go WebAssembly module…</p>
     <p class="meta">Each Run starts a new experiment with your selected methods and repeat count. A sweep tests 7 sizes; memory depends on the operation and type (up to 96 MiB of active arrays, plus runtime/workspace overhead). Keep this tab visible; hiding it stops the run and retains completed measurements.</p>
+    <p id="resources" class="meta" role="status">Engine setup and memory information will appear here.</p>
+    <p class="meta">Engine download budget: 6 MiB before compression. WebAssembly memory limit: 512 MiB per worker. Startup stops after 30 seconds; a run with no progress for 60 seconds stops and keeps completed observations. Slow or memory-constrained devices should start with a smaller size.</p>
+  </section>
+  <section class="card" aria-labelledby="open-title">
+    <h2 id="open-title">Reopen a browser experiment</h2>
+    <p>Choose a previously downloaded browser v3 JSON export to review, copy or download its results without rerunning it. Files stay on this device. Native captures and historical browser v1/v2 exports use separate formats.</p>
+    <label for="open">Browser JSON evidence · up to 8 MiB</label>
+    <input id="open" type="file" accept=".json,application/json" disabled aria-describedby="open-status">
+    <p id="open-status" role="status"></p>
   </section>
   <section class="card" aria-labelledby="results-title">
-    <div class="results-head"><h2 id="results-title">Your results</h2><span id="result-count" class="meta">No measurements yet</span></div>
+    <div class="results-head"><h2 id="results-title" tabindex="-1">Your results</h2><span id="result-count" class="meta">No measurements yet</span></div>
+    <p id="provenance" class="meta"></p>
     <p id="summary">Choose an operation and Run. Each new experiment replaces the displayed results; copy or download results you want to keep.</p>
     <div class="controls exports">
       <button id="copy" disabled>Copy results</button>

@@ -11,6 +11,7 @@ export function reportText(results, requested, status = "complete", error = "") 
   const lines = [`# SIMD Lab · browser-local ${op.title}`, "", `Status: ${status}. Harness: ${first.backend}. Platform: ${first.platform}. ${first.go_version}.`,
     `Operation: ${op.group} (${op.id}); ${op.expression}. Type: ${op.type}. Arithmetic: ${op.arithmetic_id}. Reference: ${op.reference}.`,
     `Fixture: ${op.generator}. Parameters: ${op.parameters || "none"}.`,
+    "Provenance: this report describes the recorded run. Reopened files are structurally checked, not authenticated or rerun; their runtime is not necessarily the device viewing this report.",
     `${first.vector_bits}-bit vectors; ${first.lanes} ${op.type} lanes; SIMD emulated: ${first.simd_emulated}; GOMAXPROCS: ${first.gomaxprocs}.`,
     `FMA path: ${first.fma_path}. Carryless hardware: ${first.carryless_hardware}. Carryless path: ${first.carryless_path}.`,
     `Requested sizes: ${(requested?.sizes || results.map((r) => r.size)).join(", ")}; ${requested?.repeats || first.repeats_per_method} repeats per method/size.`,
@@ -24,6 +25,7 @@ export function reportText(results, requested, status = "complete", error = "") 
   for (const r of results) {
     lines.push(`### ${r.size} values per input`, "", `${r.status}: ${r.completed_measurements}/${r.expected_measurements} measurements. ${bytesText(r.active_array_bytes)} active inputs/output plus runtime/workspace overhead. ${r.target_ms_per_repeat} ms target per measurement.`,
       `Input fingerprint: ${r.input_fingerprint}.`, r.correctness, `Recorded: ${r.recorded_at || "unknown"}. Browser: ${r.browser || "unknown"}.`, "");
+    if (r.engine) lines.push(`Engine build SHA-256: ${r.engine.module_sha256}; ${bytesText(r.engine.module_bytes)} before compression. Startup including download/compile: ${number.format(r.engine.startup_ms)} ms. WebAssembly memory reserved at this observation: ${bytesText(r.engine.linear_memory_bytes)}. Setup/memory facts are outside kernel timings; reserved memory is not peak process memory.`, "");
     for (const row of r.series) {
       lines.push(`- ${row.label} [${row.method}; ${row.worker_policy}]: ` + (row.repeats.map((s) => `${timeText(s.ns_per_batch)}/batch (${s.iterations} calls, ${s.duration_ns} ns elapsed)`).join("; ") || "not measured"));
       lines.push(`  Output evidence (${row.output.final_verified ? "preflight and final repeat verified" : "preflight; final repeat not verified"}): ${JSON.stringify(row.output)}. ${row.output_check}.`);

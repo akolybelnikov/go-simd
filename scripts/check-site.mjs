@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync, existsSync } from "node:fs";
 import { resolve, dirname } from "node:path";
 import { Script } from "node:vm";
+import { createHash } from "node:crypto";
 
 const root = resolve(process.argv[2] || "dist/site");
 const read = (file) => readFileSync(resolve(root, file), "utf8");
@@ -85,6 +86,12 @@ for (const file of [...publicPages]) {
 }
 new Script(read("app.js"));
 new Script(read("browser/worker.js"));
-for (const asset of ["app.js", "report.mjs", "style.css", "wasm_exec.js", "GO-LICENSE.txt"]) assert(existsSync(resolve(root, "browser", asset)));
+for (const asset of ["app.js", "report.mjs", "evidence.mjs", "build.json", "style.css", "wasm_exec.js", "GO-LICENSE.txt"]) assert(existsSync(resolve(root, "browser", asset)));
 assert.deepEqual([...readFileSync(resolve(root, "browser/simdlab.wasm")).subarray(0, 4)], [0, 97, 115, 109]);
+const moduleBytes = readFileSync(resolve(root, "browser/simdlab.wasm"));
+const build = JSON.parse(read("browser/build.json"));
+assert.equal(build.schema, "go-simd.browser-build/v1");
+assert.equal(build.module_bytes, moduleBytes.length);
+assert(moduleBytes.length <= 6 * 1024 * 1024);
+assert.equal(build.module_sha256, createHash("sha256").update(moduleBytes).digest("hex"));
 console.log("Public export verified: 23 operations, 58 methods, sample evidence, relative links and JavaScript syntax.");

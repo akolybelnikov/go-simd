@@ -28,6 +28,12 @@ require the native app on the target local/cloud machine; see
 - Copy results, Copy for AI, Markdown and JSON downloads retain methods,
   requested/completed counts, ranges and evidence. Selectable text is the
   manual clipboard fallback. Copy/export before starting another experiment.
+- **Reopen a browser experiment** reads a downloaded browser v3 JSON file
+  locally (up to 8 MiB). It checks operation/fixture/type identities, raw repeats,
+  derived summaries, output extents and completion counts before replacing the
+  displayed results. Invalid files leave the current results intact. Reopened
+  timings retain their recorded host/runtime; opening never starts a benchmark
+  or authenticates the file's author or numerical claims.
 
 The Go module runs locally in a Web Worker; the server supplies static assets.
 Allocation, input/output hashing, warmup, calibration and progress messages are
@@ -71,6 +77,20 @@ float64 addition 96 MiB, uint8 addition 12 MiB, and reductions/packed predicates
 have smaller outputs. Runtime, workspace and retained reports add overhead.
 These are active/logical sizes, not measured DRAM traffic or cache capacities.
 
+Builds fail above **6 MiB** of uncompressed WASM. The worker verifies the module
+size and SHA-256 against `build.json` before starting. The page records startup
+time (download, integrity check and compilation) separately from kernel timings,
+and records WebAssembly linear memory reserved at each progress boundary.
+The **512 MiB** reserved-memory budget is checked at startup/progress boundaries;
+an exceedance stops the worker and keeps completed observations. This is not a
+hard cap on total browser-process memory or a claim that every device can run
+the largest input. Start smaller on a constrained device.
+
+Startup has a **30-second** deadline; **60 seconds without progress** stops an
+experiment. Reload the engine after a failure. Stop and hidden-tab cancellation
+retain partial results. Wall-clock deadlines and memory observations are outside
+kernel timing. A failed/interrupted experiment is never relabeled complete.
+
 ## Build and validate
 
 Contributors can rebuild with the repository's Go toolchain:
@@ -78,22 +98,33 @@ Contributors can rebuild with the repository's Go toolchain:
 ```text
 python scripts/build-browser-wasm.py
 python scripts/test-browser-wasm.py
-node --test examples/browserwasm/report.test.mjs
+node --test examples/browserwasm/*.test.mjs
 python -m http.server 8081 --bind 127.0.0.1 --directory dist
 ```
 
 Open <http://127.0.0.1:8081/browser-wasm/>. Building with
 `--output dist/site/browser` integrates the runner with the full Pages export
 and its relative navigation links. The approximately 5.5 MB module is served
-with the matching Go JavaScript runtime and license. Protocol v3 assets use
-versioned URLs; stale/mismatched workers produce a reload error.
+with the matching Go JavaScript runtime, build manifest and license. Asset revision
+4 retains the v3 protocol/evidence identity; stale/mismatched engines produce a
+reload error. Resource metadata is an additive optional field in v3 exports.
 
 `browser-wasm-calibrated/v3` and `go-simd.browser-experiment/v3` are separate
 from native captures and historical addition-only v1/v2 harnesses. The native
-capture importer does not accept browser exports. Historical
+capture importer does not accept browser exports. The supported saved-browser
+workflow is the runner's own reader; browser and native observations are not
+converted, pooled or ranked together. See the [evidence contract](../../docs/browser-evidence.md).
+Historical
 [v2 observations](../../docs/browser-tests/2026-12-13/README.md) remain unchanged;
 [v3 validation](../../docs/browser-tests/2026-12-14/README.md) records new coverage.
 
-Chrome/Edge/Firefox/device qualification, stable native import compatibility
-and broader workload configuration remain separate work. Browser measurements
-and optional analytics retain the site's existing privacy/consent behavior.
+The Pages workflow now gates deployment on isolated **Chrome, Edge and Firefox**
+functional checks. It retains browser versions, raw v3 evidence, maximum-size
+reserved-memory measurements, screenshots and failure traces as CI artifacts.
+The suite covers all operations, repeat boundaries, stop/background cancellation,
+restart, saved-file roundtrips and exports. This certifies the tested browser/OS
+builds, not every mobile device, thermal state, timer resolution or future version.
+Timing variability is retained as observations/ranges, without a significance or
+hardware-bottleneck claim. Broader workload controls remain outside this runner.
+Browser measurements and optional analytics retain the site's existing
+privacy/consent behavior.
