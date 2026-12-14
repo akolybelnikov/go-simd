@@ -9,6 +9,7 @@ export default defineConfig({
   use: {
     baseURL: "http://127.0.0.1:8827/site/", browserName: engine === "firefox" ? "firefox" : "chromium",
     channel: engine === "firefox" ? undefined : engine,
+    launchOptions: engine === "firefox" ? { firefoxUserPrefs: { "layout.testing.top-level-always-active": false, "focusmanager.testmode": false } } : {},
     // Real foreground/background tabs under Xvfb exercise visibility cancellation.
     headless: !process.env.CI, viewport: { width: 1280, height: 900 },
     screenshot: "only-on-failure", trace: "retain-on-failure", acceptDownloads: true,

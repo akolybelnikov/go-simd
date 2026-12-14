@@ -87,10 +87,14 @@ test("repeat boundary, cancellation, hidden-tab cancellation and restarting", as
   await page.locator("#open").setInputFiles({name:"cancelled.json",mimeType:"application/json",buffer:Buffer.from(JSON.stringify(stopped))});
   await expect(page.locator("#open-status")).toContainText("Recorded status: cancelled");
   expect((await raw(page)).results).toEqual(stopped.results);
+  if ((process.env.SIMDLAB_TEST_BROWSER || "chrome") !== "firefox") {
+    const protocol = await context.newCDPSession(page);
+    await protocol.send("Emulation.setFocusEmulationEnabled", {enabled:false});
+  }
   await page.locator("#run").click();
   await expect.poll(async () => { try {return (await raw(page)).results[0]?.completed_measurements || 0;} catch {return 0;} }).toBeGreaterThan(0);
-  // window.open with no window features creates a real tab in this window.
-  // context.newPage creates another window, which leaves this page visible.
+  // Disable Playwright's always-focused/always-active emulation before
+  // testing a real visibility event. The measured page must actually be hidden.
   const tabEvent=context.waitForEvent("page");
   await page.evaluate(() => { window.open("http://127.0.0.1:8827/site/privacy.html","_blank"); });
   const foreground=await tabEvent; await foreground.bringToFront();
