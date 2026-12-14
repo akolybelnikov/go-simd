@@ -95,9 +95,8 @@ test("repeat boundary, cancellation, hidden-tab cancellation and restarting", as
   await expect.poll(async () => { try {return (await raw(page)).results[0]?.completed_measurements || 0;} catch {return 0;} }).toBeGreaterThan(0);
   // Disable Playwright's always-focused/always-active emulation before
   // testing a real visibility event. The measured page must actually be hidden.
-  const tabEvent=context.waitForEvent("page");
-  await page.evaluate(() => { window.open("http://127.0.0.1:8827/site/privacy.html","_blank"); });
-  const foreground=await tabEvent; await foreground.bringToFront();
+  const foreground=await context.newPage({background:true});
+  await foreground.goto("http://127.0.0.1:8827/site/privacy.html"); await foreground.bringToFront();
   await expect.poll(()=>page.evaluate(()=>document.visibilityState)).toBe("hidden");
   await expect(page.locator("#status")).toContainText("tab became hidden");
   expect((await raw(page)).status).toBe("cancelled");
