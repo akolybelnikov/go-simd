@@ -128,3 +128,16 @@ test("stale engines fail clearly and remain restartable", async ({ page }) => {
   await page.unroute("**/simdlab.wasm?*"); await page.locator("#restart").click();
   await expect(page.locator("#run")).toBeEnabled();
 });
+test("five compute-heavy repeats produce ten visible measurements in two summaries", async ({ page }) => {
+  await open(page);
+  await measure(page,"computation",1048576,5);
+  await expect(page.locator("#rows tr")).toHaveCount(2);
+  await expect(page.locator("#rows tr").nth(0)).toContainText("5/5");
+  await expect(page.locator("#rows tr").nth(1)).toContainText("5/5");
+  await expect(page.locator("#status")).toContainText("10 measurements retained across 2 methods");
+  await expect(page.locator("#repeat-explanation")).toContainText("2 summary rows represent 10 individual measurements");
+  await page.locator("#repeat-details summary").click();
+  await expect(page.locator("#repeat-rows tr")).toHaveCount(10);
+  await expect(page.locator("#repeat-rows tr").nth(4)).toContainText("5/5");
+  await expect(page.locator("#repeat-rows tr").nth(9)).toContainText("5/5");
+});

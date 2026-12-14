@@ -1,5 +1,5 @@
-import { integer, timeText, bytesText, ratioText, changeText, reportText, aiText } from "./report.mjs?v=4";
-import { parseExperiment, maxEvidenceBytes } from "./evidence.mjs?v=4";
+import { integer, timeText, bytesText, ratioText, changeText, reportText, aiText } from "./report.mjs?v=5";
+import { parseExperiment, maxEvidenceBytes } from "./evidence.mjs?v=5";
 
 const byID = (id) => document.getElementById(id);
 const sizes = [16, 64, 1024, 16384, 262144, 1048576, 4194304];
@@ -27,7 +27,7 @@ function boot(readyMessage = "Ready. Choose an operation, size and repeats, then
   worker?.terminate();
   const version = ++epoch;
   ready = false; byID("restart").hidden = true; controls();
-  worker = new Worker("worker.js?v=4");
+  worker = new Worker("worker.js?v=5");
   watch(startupLimit, "The browser engine did not start within 30 seconds. Check your connection, then reload the engine.");
   worker.onmessage = ({ data }) => {
     if (version !== epoch) return;
@@ -59,7 +59,7 @@ function boot(readyMessage = "Ready. Choose an operation, size and repeats, then
       status(`${r.phase === "calibrating" ? "Calibrating" : "Measuring"} ${r.descriptor.title} · ${integer.format(r.size)} values · ${r.current_method} · ${completed}/${expected} measurements retained…`);
     } else if (data.kind === "complete") {
       if (queue.length) next();
-      else { clearTimeout(watchdog); busy = false; runStatus = "complete"; render(); status("Finished. Every selected method and repeat is retained, whether faster or slower."); controls(); }
+      else { clearTimeout(watchdog); busy = false; runStatus = "complete"; render(); const count = results.reduce((n,r)=>n+r.completed_measurements,0); status(`Finished. ${count} measurements retained across ${activeConfig.methods.length} methods and ${activeConfig.sizes.length} array size(s); ${activeConfig.repeats} repeats per method/size.`); controls(); }
     }
   };
   worker.onerror = () => { if (version === epoch) fail("The browser worker stopped. Reload the engine or refresh the page."); };
@@ -125,6 +125,12 @@ function stop(message = "Stopped. Completed measurements remain available to cop
 }
 function render() {
   byID("copy-status").textContent = ""; byID("rows").replaceChildren();
+  byID("repeat-rows").replaceChildren();
+  for (const result of results) for (const row of result.series) row.repeats.forEach((sample,index)=>{
+    const tr=document.createElement("tr");
+    for (const value of [integer.format(result.size),row.label,`${index+1}/${result.repeats_per_method}`,timeText(sample.ns_per_batch),integer.format(sample.iterations),timeText(sample.duration_ns)]) {const td=document.createElement("td");td.textContent=value;tr.append(td);}
+    byID("repeat-rows").append(tr);
+  });
   for (const result of results) for (const row of result.series) {
     const tr = document.createElement("tr");
     for (const value of [integer.format(result.size), bytesText(result.bytes_per_input), row.label, `${row.repeats.length}/${result.repeats_per_method}`, row.measured ? timeText(row.median_ns) : "not measured", row.measured ? `${timeText(row.min_ns)}–${timeText(row.max_ns)}` : "—", changeText(row), ratioText(row.speedup_vs_scalar)]) {
@@ -134,6 +140,8 @@ function render() {
     byID("rows").append(tr);
   }
   const first = results[0], completed = results.reduce((sum, r) => sum + r.completed_measurements, 0);
+  const summaries=results.reduce((n,r)=>n+r.series.length,0);
+  byID("repeat-explanation").textContent=first ? `${summaries} summary rows represent ${completed} individual measurements. Each row summarizes one method at one array size; expand “View individual repeat timings” to see every retained measurement.` : "The summary table has one row per method and array size. Five repeats with two methods produce ten measurements, summarized in two rows.";
   byID("result-count").textContent = first ? `${results.length}/${activeConfig.sizes.length} sizes · ${completed} retained measurements · ${runStatus}` : "No measurements yet";
   byID("summary").textContent = first ? `${first.descriptor.title} · ${first.descriptor.type} · ${first.series.length} methods · ${first.repeats_per_method} requested repeats/method/size. Compare observed medians and ranges; every outcome is retained.` : "Choose an operation and Run. Each new experiment replaces the displayed results; copy or download results you want to keep.";
   byID("provenance").textContent = imported ? "Opened saved evidence. Timings and browser/Go identities belong to the recorded run, not this device. Structural checks passed; the file's authorship and claimed output checks are not authenticated. No benchmark was started. Starting a new run replaces these results." : "Measurements below come from this tab's current experiment. Copy or download before starting another run.";

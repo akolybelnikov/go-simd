@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>SIMD Lab · Small to large in your browser</title>
-  <link rel="stylesheet" href="style.css?v=4">
-  <script type="module" src="app.js?v=4"></script>
+  <link rel="stylesheet" href="style.css?v=5">
+  <script type="module" src="app.js?v=5"></script>
 </head>
 <body>
 <header><a href="../">SIMD Lab</a><span>Experimental browser runner · 23 operations</span></header>
@@ -64,6 +64,7 @@
     <div class="results-head"><h2 id="results-title" tabindex="-1">Your results</h2><span id="result-count" class="meta">No measurements yet</span></div>
     <p id="provenance" class="meta"></p>
     <p id="summary">Choose an operation and Run. Each new experiment replaces the displayed results; copy or download results you want to keep.</p>
+    <p id="repeat-explanation" class="meta">The summary table has one row per method and array size. Five repeats with two methods produce ten measurements, summarized in two rows.</p>
     <div class="controls exports">
       <button id="copy" disabled>Copy results</button>
       <button id="copy-ai" disabled>Copy for AI interpretation</button>
@@ -75,7 +76,8 @@
     <div id="plot" class="plot" hidden></div>
     <p class="meta" id="plot-caption" hidden>Median speedup versus scalar. Above 1× means less time; below 1× means more time. Lines connect tested sizes only; they do not prove a crossover between them.</p>
     <div class="table-scroll"><table><thead><tr><th>Values/input</th><th>Data/input</th><th>Method</th><th>Repeats</th><th>Median/batch</th><th>Range</th><th>Time change</th><th>Speedup</th></tr></thead><tbody id="rows"></tbody></table></div>
-    <details><summary>Individual repeats and runtime facts</summary><label for="raw">Selectable JSON evidence</label><textarea id="raw" rows="12" readonly></textarea></details>
+    <details id="repeat-details"><summary>View individual repeat timings</summary><div class="table-scroll"><table><thead><tr><th>Values/input</th><th>Method</th><th>Repeat</th><th>Time/batch</th><th>Calls</th><th>Total elapsed</th></tr></thead><tbody id="repeat-rows"></tbody></table></div></details>
+    <details><summary>Raw JSON and runtime facts</summary><label for="raw">Selectable JSON evidence</label><textarea id="raw" rows="12" readonly></textarea></details>
   </section>
   <section class="explain" aria-label="Understanding size and execution">
     <article class="card"><h2>Small versus large data</h2>

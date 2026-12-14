@@ -5,6 +5,10 @@ product roadmap phases; M0 is the architecture behavior-freeze milestone.
 
 ## Unreleased
 
+- Clarify browser method-summary rows versus repeated measurements. Show every
+  repeat in a readable timing table and include actual measurement counts in
+  the completion message; cover five-repeat compute-heavy runs in browser CI.
+
 - Reopen validated browser v3 JSON exports locally, preserving runtime provenance
   and partial/failed states. Keep browser evidence separate from native captures.
   Add module integrity/download, startup/progress and reserved-memory budgets;

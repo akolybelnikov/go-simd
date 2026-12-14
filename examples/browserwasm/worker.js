@@ -1,4 +1,4 @@
-importScripts("wasm_exec.js?v=4");
+importScripts("wasm_exec.js?v=5");
 const go = new Go();
 let ready = false;
 let activeID;
@@ -19,11 +19,11 @@ self.simdlabWasmProgress = (json) => publish("progress", JSON.parse(json));
 (async () => {
   const started = performance.now();
   try {
-    const manifestResponse = await fetch("build.json?v=4");
+    const manifestResponse = await fetch("build.json?v=5");
     if (!manifestResponse.ok) throw new Error("Browser build metadata is unavailable. Reload the page.");
     const manifest = await manifestResponse.json();
     if (manifest.schema !== "go-simd.browser-build/v1" || !Number.isSafeInteger(manifest.module_bytes) || manifest.module_bytes <= 0 || manifest.module_bytes > 6 * 1024 * 1024) throw new Error("Browser module exceeds the 6 MiB download budget or has invalid build metadata.");
-    const response = await fetch("simdlab.wasm?v=4");
+    const response = await fetch("simdlab.wasm?v=5");
     if (!response.ok) throw new Error("WebAssembly download failed.");
     // ArrayBuffer instantiation also supports static hosts with the wrong MIME type.
     const bytes = await response.arrayBuffer();
