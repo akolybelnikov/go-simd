@@ -108,6 +108,8 @@ and its relative navigation links. The approximately 5.5 MB module is served
 with the matching Go JavaScript runtime, build manifest and license. Asset revision
 4 retains the v3 protocol/evidence identity; stale/mismatched engines produce a
 reload error. Resource metadata is an additive optional field in v3 exports.
+Serve over HTTPS or localhost so the browser's Web Crypto integrity check is
+available.
 
 `browser-wasm-calibrated/v3` and `go-simd.browser-experiment/v3` are separate
 from native captures and historical addition-only v1/v2 harnesses. The native
@@ -131,5 +133,6 @@ privacy/consent behavior.
 
 CI's background check injects a hidden-state event because Playwright forces
 pages active. It verifies real-worker cancellation/retention, not physical tab
-activation. Manual in-app Chromium checks cover ordinary tab hiding; the
+activation. The in-app browser also forces visible-page semantics, so physical
+OS/tab activation is not certified. The
 [qualification contract](../../docs/browser-evidence.md) states that limit.

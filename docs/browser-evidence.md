@@ -69,9 +69,11 @@ cancellation/restart, file reopening, failure recovery and report downloads.
 Playwright forces active-page semantics: CI injects `document.hidden` plus the
 `visibilitychange` input to test cancellation of the real worker and preservation
 of actual observations. This is a labeled event-contract test, not a physical
-tab-switch certificate. Ordinary tab hiding is checked separately in the in-app
-Chromium browser. Background behavior on other OS/browser combinations remains
-an explicitly documented qualification limit.
+tab-switch certificate. The in-app Chromium environment likewise reports
+`document.hidden=false` when its panel is hidden. Physical OS/tab visibility
+therefore remains an explicitly documented qualification limit of these tools;
+the suite certifies the application's response when the browser delivers the
+visibility event, without claiming physical tab-switch coverage.
 Artifacts are functional evidence. Their timings do not establish significance,
 cache/thermal thresholds or portable performance recommendations. Cross-device
 variability remains a limitation of benchmark interpretation, not a hidden

@@ -75,7 +75,7 @@ function fail(message) {
 function storeResult(result) {
   result.recorded_at = recordedAt; result.browser = navigator.userAgent;
   results = [...results.filter((r) => r.size !== result.size), result].sort((a, b) => a.size - b.size);
-  if (result.engine) byID("resources").textContent = `WebAssembly memory reserved after this observation: ${bytesText(result.engine.linear_memory_bytes)} (512 MiB limit). Includes runtime/workspace; active array sizes are listed separately. Startup: ${Math.round(result.engine.startup_ms)} ms including download/compile.`;
+  if (result.engine) byID("resources").textContent = `WebAssembly memory reserved after this observation: ${bytesText(result.engine.linear_memory_bytes)} (512 MiB budget). Includes runtime/workspace; active array sizes are listed separately. Startup: ${Math.round(result.engine.startup_ms)} ms including download/compile.`;
   render();
 }
 function chooseOperation() {

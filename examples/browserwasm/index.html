@@ -51,7 +51,7 @@
     <p id="status" role="status">Downloading the Go WebAssembly module…</p>
     <p class="meta">Each Run starts a new experiment with your selected methods and repeat count. A sweep tests 7 sizes; memory depends on the operation and type (up to 96 MiB of active arrays, plus runtime/workspace overhead). Keep this tab visible; hiding it stops the run and retains completed measurements.</p>
     <p id="resources" class="meta" role="status">Engine setup and memory information will appear here.</p>
-    <p class="meta">Engine download budget: 6 MiB before compression. WebAssembly memory limit: 512 MiB per worker. Startup stops after 30 seconds; a run with no progress for 60 seconds stops and keeps completed observations. Slow or memory-constrained devices should start with a smaller size.</p>
+    <p class="meta">Engine download budget: 6 MiB before compression. Reserved WebAssembly memory budget: 512 MiB per worker, checked at progress boundaries. Startup stops after 30 seconds; a run with no progress for 60 seconds stops and keeps completed observations. Slow or memory-constrained devices should start with a smaller size.</p>
   </section>
   <section class="card" aria-labelledby="open-title">
     <h2 id="open-title">Reopen a browser experiment</h2>
