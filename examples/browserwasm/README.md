@@ -128,3 +128,8 @@ Timing variability is retained as observations/ranges, without a significance or
 hardware-bottleneck claim. Broader workload controls remain outside this runner.
 Browser measurements and optional analytics retain the site's existing
 privacy/consent behavior.
+
+CI's background check injects a hidden-state event because Playwright forces
+pages active. It verifies real-worker cancellation/retention, not physical tab
+activation. Manual in-app Chromium checks cover ordinary tab hiding; the
+[qualification contract](../../docs/browser-evidence.md) states that limit.
