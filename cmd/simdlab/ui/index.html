@@ -24,16 +24,18 @@
     <section class="intro" aria-labelledby="main-title">
       <h1 id="main-title">SIMD on your machine</h1>
       <p>Explore the available operations, compare two methods, and inspect the individual timings.</p>
+      <p>SIMD processes several values in one instruction; scalar code processes them individually. Compare their timings to learn which strategy helps for an operation and array length.</p>
     </section>
 
     <section class="card public-only public-intro" aria-label="Public preview">
-      <strong>Public UI preview</strong>
-      <h2>Choose where to run</h2>
+      <strong>Public UI preview · experiments and saved evidence</strong>
+      <h2>Start your own experiment</h2>
       <div class="run-choices">
         <div>
           <h3>Try the browser demo · no installation</h3>
-          <p>WebAssembly runs any of the 23 operations on the device running your browser. Choose methods, sizes and 1–50 repeats, then Run. Results describe that browser's runtime; GitHub Pages only serves the files.</p>
-          <a href="browser/">Open the WebAssembly demo →</a>
+          <p>Start with addition at 1,048,576 values and five repeats, then choose Run. Change to any of the 23 operations, choose methods, or sweep small to large arrays.</p>
+          <a class="primary" href="browser/?group=addition">Start browser experiment →</a>
+          <button class="secondary" type="button" data-public-tab="results">View saved example · 64-value sum</button>
         </div>
         <div>
           <h3>Measure native Go · install on the target machine</h3>
@@ -41,8 +43,8 @@
           <p><a href="download.html#local">Local: download and run <code>simdlab ui</code></a><br><a href="download.html#cloud">Cloud: install on the VM and run <code>./simdlab run addition</code> over SSH</a></p>
         </div>
       </div>
-      <p class="meta">The browser demo produces real browser-local timings. Native measurements require the native app on the target machine; browser timings do not establish native Go performance.</p>
-      <button class="secondary" type="button" data-public-tab="results">View sample results</button>
+      <p>You’ll get median time per operation, individual repeats and relative speed, with copyable results and downloads. Small arrays can favor scalar code because overhead dominates; larger arrays can amortize it, but SIMD is not guaranteed to win.</p>
+      <p class="meta">WebAssembly measures the device running your browser; GitHub Pages serves the files. Native Go measurements require installation on the target machine. Browser timings do not establish native Go performance.</p>
       <a href="https://github.com/akolybelnikov/go-simd/blob/main/docs/where-to-run.md">Examples: browser, local machine and cloud →</a>
     </section>
 
@@ -82,8 +84,8 @@
           <p id="catalog-size-explanation" class="meta">SIMD works in groups of values; group size depends on the operation, data type, and vector width. Leftover values use the selected method's remainder handling. Preview the comparison for partial-vector, scalar-tail, or padding details.</p>
           <p class="meta">Size matters: tiny arrays can spend more time on call/setup and remainder handling than arithmetic. Millions of values can amortize those costs, while data movement may limit gains. For float32, 1,024 values = 4 KiB per input; 1,048,576 = 4 MiB. Addition uses two inputs plus an output (12 MiB at that larger size). These are example sizes, not cache boundaries; SIMD is not guaranteed to win.</p>
           <button class="primary local-only" type="submit" id="catalog-submit">Preview comparison <span aria-hidden="true">→</span></button>
-          <button class="primary public-only" type="button" data-public-tab="compare">Choose where to run <span aria-hidden="true">→</span></button>
-          <a class="measurement-guide public-only" id="catalog-browser" href="browser/">Run this operation in your browser →</a>
+          <a class="primary measurement-guide public-only" id="catalog-browser" href="browser/">Run this operation in your browser →</a>
+          <button class="secondary public-only" type="button" data-public-tab="compare">Native setup <span aria-hidden="true">→</span></button>
         </form>
         <p id="catalog-preview-status" class="status" role="status"></p>
         <details>
@@ -203,7 +205,7 @@
     <p id="agent-description">Measure with the lab, then use an AI assistant to interpret the evidence and suggest the next comparison.</p>
     <aside class="agent-notice" aria-labelledby="agent-guidance-title">
       <strong id="agent-guidance-title">Choose your AI assistant</strong>
-      <p>Recommended: copy the question and selected evidence into an assistant you already use. GitHub Copilot is one option. You can also save the context as Markdown.</p>
+      <p>Recommended: copy the question and selected evidence into an assistant you already use. GitHub Copilot is one option if available to your account; repository ownership is not required for questions. Paste your results into the chat, or attach the saved Markdown context.</p>
       <p id="agent-local-notice">Local Ollama chat is experimental. The models tested so far made mistakes when choosing operations and preparing comparisons. We do not yet recommend a local model for browser chat.</p>
       <a href="/wiki/34-AI-setup-and-model-recommendations" target="_blank" rel="noopener">AI setup, testing, and model recommendations ↗</a>
       <a href="/wiki/35-Interpret-results-with-your-assistant" target="_blank" rel="noopener">Copy to Copilot or another assistant ↗</a>

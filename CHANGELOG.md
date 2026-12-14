@@ -5,6 +5,11 @@ product roadmap phases; M0 is the architecture behavior-freeze milestone.
 
 ## Unreleased
 
+- Explain SIMD, expected outputs and the fastest browser experiment on the
+  public homepage; distinguish the saved 64-value example from a new run.
+  Clarify account-dependent Copilot access for repository visitors and the
+  explicit result-pasting step.
+
 - Expand browser WASM experiments to all 23 operations and 58 available methods;
   select serial methods by default and offer parallel addition as an opt-in.
   Add 1–50 repeats, typed memory/output facts, per-repeat progress and partial

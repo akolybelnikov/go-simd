@@ -72,7 +72,7 @@ def build(binary: Path, output: Path) -> None:
                     result.pop(key, None)
                 html = get("/").replace("<body>", '<body data-mode="public">')
                 html = html.replace("SIMD Lab · Local comparisons", "SIMD Lab · Public preview")
-                html = html.replace("SIMD on your machine", "Explore the SIMD Lab")
+                html = html.replace("SIMD on your machine", "When does SIMD help?")
                 html = html.replace(
                     "Explore the available operations, compare two methods, and inspect the individual timings.",
                     "Try the WebAssembly demo without installation, or install SIMD Lab locally or on a cloud VM for native Go measurements.",

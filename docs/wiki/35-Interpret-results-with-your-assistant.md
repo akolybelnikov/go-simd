@@ -32,6 +32,19 @@ GitHub. This is a clipboard handoff: the lab does not sign in to GitHub or make
 Copilot inference requests. In an IDE, you can instead open the saved Markdown
 file and add it as chat context using the IDE's supported file-context controls.
 
+Repository ownership is not required to ask questions about a repository you
+can read. Copilot must be available to your own account and enabled for the
+repository; visiting this public repository does not guarantee a chat button or
+give you the owner's subscription. Availability and interface depend on your
+plan and account/organization policies.
+[GitHub's repository-question prerequisites](https://docs.github.com/en/copilot/get-started/quickstart-for-using-github-copilot-on-github-com)
+
+If available, open [Copilot on GitHub](https://github.com/copilot), select
+`akolybelnikov/go-simd` as repository context and paste the copied question and
+results. Selecting the repository supplies code context; it does not send your
+browser or local benchmark results automatically. Ask for interpretation and a
+next experiment, then review the answer against the recorded evidence.
+
 This repository includes `.github/prompts/interpret-results.prompt.md` as a
 reusable interpretation prompt for IDEs supporting Copilot prompt files.
 Invoke it with the copied/attached evidence; opening the file does not run it.

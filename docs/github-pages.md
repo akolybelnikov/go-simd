@@ -8,7 +8,7 @@ capture, view individual repeats, and download the rendered Markdown report.
 The public catalog describes the implemented operations. It does not detect
 the visitor's CPU or report the build runner as the visitor's host. The sample
 shows its recorded measuring host. Full-catalog native benchmarks, other native
-saved captures and agent chat require the local Go app. The separate [experimental addition runner](https://akolybelnikov.github.io/go-simd/browser/)
+saved captures and agent chat require the local Go app. The separate [experimental browser runner](https://akolybelnikov.github.io/go-simd/browser/)
 downloads Go WebAssembly and measures in a local browser worker. It supports
 all 23 operations, selectable methods, 1–50 repeats, seven small-to-large sizes,
 copy/AI handoff and Markdown/JSON downloads. Its v3 exports remain separate from

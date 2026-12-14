@@ -96,7 +96,7 @@ async function loadCatalog() {
     if (catalog.local_model_notice) byID("agent-local-notice").textContent = catalog.local_model_notice;
     byID("agent-catalog").disabled = operations.length === 0;
     const host = catalog.runtime;
-    byID("catalog-host").textContent = publicSite ? "Public catalog · run the local app to inspect your machine" : host.os + " / " + host.arch +
+    byID("catalog-host").textContent = publicSite ? "Public catalog · browser experiments or native installation" : host.os + " / " + host.arch +
       " · " + host.vector_bits + "-bit vectors" + (host.emulated ? " · SIMD emulated" : "");
     selectedOperation = operations.find((operation) => operation.group === "addition");
     byID("operation-search").disabled = false;
@@ -544,7 +544,7 @@ function updateAgentControls() {
       "Open the new browser address, return to Ask an agent, and select Remote · OpenAI. Enter your key only in the terminal.";
   }
   byID("agent-sharing").textContent = copy
-    ? provider === "copy-copilot" ? "Copy and paste into Copilot Chat, or save the context as Markdown and attach it in your IDE. This does not connect the lab to your GitHub account." : "Recommended: copy the selected evidence into an assistant you already use. Review it before sharing; no model setup is needed in the lab."
+    ? provider === "copy-copilot" ? "If Copilot is available to your account, open its chat, select akolybelnikov/go-simd as repository context and paste your results. Repository ownership is not required for questions. Local results are not shared automatically. You can also attach the saved Markdown in your IDE." : "Recommended: copy the selected evidence into an assistant you already use. Review it before sharing; no model setup is needed in the lab."
     : provider === "openai"
       ? "Send shares your question, recent replies, and lab context with OpenAI. API charges may apply. Avoid pasting sensitive data."
       : "This model is available for evaluation. Check its explanation against the recorded evidence.";
